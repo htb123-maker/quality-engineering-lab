@@ -6,6 +6,8 @@
 - 基线提交 / Base Commit: `a779cd1`
 - 计划提交 / Plan Commit: `c35771a`
 - 证据保留提交 / Evidence Commit: `4f4f6b2`
+- 修复提交 / Fix Commit: `b4687e7`
+- 实际完成日期 / Completed: 2026-11-29
 - Pull Request: Not opened
 
 ## 计划目标 / Plan Goal
@@ -26,16 +28,16 @@ collected JUnit / JSON
 
 ## 完成状态 / Completion Status
 
-本地实现、Agent runtime 和主要平台验证为 **通过 / PASS**。
-
-仓库级最终状态为 **部分通过 / PARTIAL**：
+本地实现、Agent runtime 和最终平台验收均为 **通过 / PASS**。
 
 - Run `45202168815` 在 `c35771a` 上全部必需 job PASS，Agent Monitor 与
   required evidence 已验证。
 - 后续证据保留提交 `4f4f6b2` 的 Run `45205912718` 中，Agent、SUT、Android、
   Performance 和 AI Eval 均 PASS；iOS Simulator 在 macOS Runner 上冷启动超时，
-  fail-closed Trend 正确失败。只重跑失败 job 时同一 iOS 步骤再次长时间卡住，
-  因此取消并保留 `PARTIAL`。
+  fail-closed Trend 正确失败。
+- 修复提交 `b4687e7` 将 WDA `build-for-testing` 的 DerivedData 目录显式传给
+  Appium，并使用有界 Actions cache 复用；Run `46169381411` 的全部必需 job、
+  iOS macOS Simulator 和 Quality Trend 均为 `PASS`。
 
 ## 按优先级完成 / Priority Order
 
@@ -47,7 +49,7 @@ collected JUnit / JSON
 | P2-A | Eval 门禁、review hash、有效期 | PASS | 过期或任务集不匹配会失败 |
 | P2-B | CI + Performance 运行时 Agent | PASS | `ci-monitor` 与 `performance-monitor` 已接 workflow |
 | P3 | BrowserStack 403 降噪 | PASS | 403 写 `BLOCKED` artifact |
-| P4 | 文档与 CI | PARTIAL | Agent 链路 CI PASS；最终 commit 被 iOS Runner 超时阻塞 |
+| P4 | 文档与 CI | PASS | Run `46169381411` 全部必需 job PASS |
 
 ## 质量检查 / Quality Checks
 
@@ -64,7 +66,7 @@ collected JUnit / JSON
 | Real artifact monitor | PASS | 真实 artifacts 缺失 iOS 时正确返回 `INSUFFICIENT_EVIDENCE` |
 | Trend replay | PASS | Performance 出现；缺失 iOS 与 collected evidence 为 `NOT RUN` |
 | Agent runtime CI | PASS | Run `45202168815`；`agent-monitor status=PASS missing=0` |
-| Final commit CI | PARTIAL | Run `45205912718`；iOS Simulator 超时，其余 job PASS |
+| Final commit CI | PASS | Run `46169381411`；全部必需 job 与 iOS Simulator PASS |
 
 ## 术语解释 / Glossary
 
@@ -90,8 +92,6 @@ collected JUnit / JSON
 
 ## 未验证项 / Unverified Items
 
-- 最终证据保留 commit 的 iOS Simulator：`FAILED`，实际为 macOS Runner 冷启动
-  超时；同 commit 其他 job 为 PASS。
 - `flaky-monitor`：仍为声明式注册，尚未接 Allure/history。
 - `ios-environment-monitor`：尚未接 preflight 与 Runner 日志。
 - `weekly-maintenance`：仍为 manual/weekly 后续能力。
@@ -112,7 +112,6 @@ collected JUnit / JSON
 
 ## 下一步 / Next Plan
 
-1. 优化 iOS Simulator job 的构建缓存与 WDA 预热，解决 Runner 冷启动超时。
-2. 在稳定 Runner 或 self-hosted Mac 上重跑最终证据 commit。
-3. 最终 commit CI 全绿后，再把 Week34 从 `PARTIAL` 提升为 `PASS`。
-4. 下一阶段再接 `flaky-monitor` 与 `ios-environment-monitor`。
+1. 在 Week35 完成 MySQL 兼容专题和缺陷闭环统计。
+2. 接入 `flaky-monitor`、`ios-environment-monitor` 和 weekly maintenance。
+3. 为 Week34 创建 stacked Pull Request，并保留完整 Run 证据。
