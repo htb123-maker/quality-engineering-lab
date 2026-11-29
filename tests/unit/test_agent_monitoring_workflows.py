@@ -104,6 +104,13 @@ def test_quality_pipeline_runs_read_only_defect_metrics() -> None:
     assert "defect-metrics" in workflow["jobs"]["trends"]["needs"]
 
 
+def test_performance_smoke_is_available_on_pull_requests() -> None:
+    workflow = _workflow(PIPELINE_PATH)
+
+    assert "if" not in workflow["jobs"]["performance"]
+    assert "performance" in workflow["jobs"]["trends"]["needs"]
+
+
 def test_quality_pipeline_records_ios_environment_evidence() -> None:
     workflow = _workflow(PIPELINE_PATH)
 

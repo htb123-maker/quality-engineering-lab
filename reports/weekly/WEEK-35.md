@@ -81,7 +81,7 @@ MySQL 8.4 compatibility
 | --- | --- | --- |
 | P1 | `flaky-monitor` | quality history + individual JUnit cases |
 | P1 | `ios-environment-monitor` | macOS Simulator preflight JSON |
-| P2 | `weekly-maintenance` | scheduled/manual GitHub Actions workflow |
+| P2 | `weekly-maintenance` | unified pipeline scheduled/manual job |
 
 ## 未验证与限制 / Unverified and Limits
 
@@ -98,6 +98,21 @@ MySQL 8.4 compatibility
 ## 下一步 / Next
 
 1. 推送并运行统一 Quality Pipeline。
-3. 运行 weekly maintenance workflow。
-4. 更新本文真实 Run 证据和最终状态。
-5. 建立 Week34/Week35 stacked draft PR。
+2. 运行 weekly maintenance job。
+3. 更新本文真实 Run 证据和最终状态。
+
+## PR 收尾 / Pull Request Stack
+
+| Scope | PR |
+| --- | --- |
+| Week 23 | [#19](https://github.com/htb123-maker/quality-engineering-lab/pull/19) |
+| Week 24 | [#20](https://github.com/htb123-maker/quality-engineering-lab/pull/20) |
+| Weeks 25-30 | [#21](https://github.com/htb123-maker/quality-engineering-lab/pull/21) |
+| Week 31 | [#22](https://github.com/htb123-maker/quality-engineering-lab/pull/22) |
+| Week 32 | [#23](https://github.com/htb123-maker/quality-engineering-lab/pull/23) |
+| Week 33 | [#24](https://github.com/htb123-maker/quality-engineering-lab/pull/24) |
+| Week 34 | [#17](https://github.com/htb123-maker/quality-engineering-lab/pull/17) |
+| Week 35 | [#18](https://github.com/htb123-maker/quality-engineering-lab/pull/18) |
+
+推荐人工合并顺序从较早 PR 到 Week35。旧 PR #15 已标注由 #21 取代，但没有
+自动关闭。所有 PR 均未合并或批准发布。

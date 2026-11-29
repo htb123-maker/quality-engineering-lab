@@ -484,7 +484,6 @@ jobs:
 
   performance:
     name: Performance smoke and trend input
-    if: ${{ github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
