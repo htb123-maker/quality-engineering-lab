@@ -123,3 +123,15 @@ MySQL 8.4 compatibility
 
 推荐人工合并顺序从较早 PR 到 Week35。旧 PR #15 已标注由 #21 取代，但没有
 自动关闭。所有 PR 均未合并或批准发布。
+
+## 历史周报回填 / Historical Weekly Backfill
+
+2026-11-29 根据 `DAY-01` 到 `DAY-07` 按计划主题回填了：
+
+- `WEEK-01.md`：工程基线与测试骨架；
+- `WEEK-02.md`：本地 SUT、PostgreSQL 与 Redis；
+- `WEEK-03.md`：Android/iOS Session、三类 Smoke 与 CI 骨架。
+
+回填没有改变日报中的历史结果、端口或限制。Weekly maintenance agent 复核为
+`reports=35`、`missing_week_numbers=[]`；仍保留 Week 17–30 的既有
+`PARTIAL/BLOCKED/DEFERRED` 状态。

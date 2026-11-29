@@ -38,6 +38,9 @@
 - [WEEK-06 - OpenAPI、Pydantic 与兼容性契约](weekly/WEEK-06.md)
 - [WEEK-05 - OAuth2/OIDC 与并发刷新认证 SDK](weekly/WEEK-05.md)
 - [WEEK-04 - 共享 HTTP Client v1 / Shared HTTP Client v1](weekly/WEEK-04.md)
+- [WEEK-03 - 双平台 Session、Smoke 与 CI 骨架 / Dual-Platform Mobile Baseline](weekly/WEEK-03.md)
+- [WEEK-02 - 本地 SUT、PostgreSQL 与 Redis / Local SUT and Data Services](weekly/WEEK-02.md)
+- [WEEK-01 - 工程基线与测试执行骨架 / Engineering Baseline](weekly/WEEK-01.md)
 
 ## 日报 / Daily Reports
 
