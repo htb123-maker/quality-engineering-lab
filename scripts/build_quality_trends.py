@@ -12,6 +12,7 @@ from qa_core.reporting import (
     append_history,
     build_trend_point,
     discover_checks,
+    discover_rerun_events,
     discover_test_cases,
     load_history,
     render_trend_html,
@@ -37,6 +38,7 @@ def main() -> int:
     history = load_history(args.history) if args.history else TrendHistory()
     checks = discover_checks(args.artifacts_root)
     test_cases = discover_test_cases(args.artifacts_root)
+    rerun_events = discover_rerun_events(args.artifacts_root)
     if args.require_pipeline_checks:
         checks = with_required_check_placeholders(
             checks,
@@ -47,6 +49,7 @@ def main() -> int:
         commit=args.commit,
         checks=checks,
         test_cases=test_cases,
+        rerun_events=rerun_events,
     )
     history = append_history(history, point)
     args.json_output.parent.mkdir(parents=True, exist_ok=True)

@@ -51,6 +51,7 @@ jobs:
             artifacts/allure-quality/
             artifacts/quality-junit.xml
             artifacts/defect-drafts/
+            artifacts/reruns/
           if-no-files-found: ignore
 
   ai-eval:

@@ -11,6 +11,7 @@ from typing import Any, cast
 
 from qa_core.reporting import (
     TrendHistory,
+    discover_rerun_events,
     discover_test_cases,
     load_history,
     parse_junit,
@@ -227,6 +228,7 @@ def build_monitoring_report(
     flaky_finding = build_flaky_finding(
         discover_test_cases(artifacts_root),
         history,
+        current_reruns=discover_rerun_events(artifacts_root),
     )
     findings = (
         ci_payload,

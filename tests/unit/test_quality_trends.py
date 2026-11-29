@@ -12,6 +12,7 @@ from qa_core.reporting import (
     append_history,
     build_trend_point,
     discover_checks,
+    discover_rerun_events,
     discover_test_cases,
     load_quality_governance,
     missing_required_checks,
@@ -105,6 +106,56 @@ def test_discover_test_cases_preserves_individual_outcomes(tmp_path: Path) -> No
         ("tests.example::test_pass", "PASS"),
         ("tests.example::test_fail", "FAILED"),
     ]
+
+
+def test_discover_test_cases_merges_allure_metadata_and_reruns(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "quality-junit.xml").write_text(
+        """
+<testsuite tests="1" failures="0" errors="0" skipped="0" time="0.1">
+  <testcase classname="tests.example" name="test_retry" time="0.1"/>
+</testsuite>
+""",
+        encoding="utf-8",
+    )
+    allure = tmp_path / "allure" / "case-result.json"
+    allure.parent.mkdir()
+    allure.write_text(
+        """
+{
+  "name": "test_retry",
+  "fullName": "tests.example#test_retry",
+  "status": "passed",
+  "historyId": "history-1",
+  "start": 1000,
+  "stop": 1500,
+  "statusDetails": {"message": ""},
+  "labels": []
+}
+""",
+        encoding="utf-8",
+    )
+    reruns = tmp_path / "reruns" / "quality" / "reruns.jsonl"
+    reruns.parent.mkdir(parents=True)
+    reruns.write_text(
+        (
+            '{"node_id":"tests.example::test_retry","phase":"call",'
+            '"rerun_index":1,"failure_signature":"AssertionError: retry",'
+            '"run_id":"42"}\n'
+        ),
+        encoding="utf-8",
+    )
+
+    cases = discover_test_cases(tmp_path)
+    events = discover_rerun_events(tmp_path)
+
+    assert cases[0].node_id == "tests.example::test_retry"
+    assert cases[0].source == "merged"
+    assert cases[0].history_id == "history-1"
+    assert cases[0].duration_seconds == 0.5
+    assert len(events) == 1
+    assert events[0].rerun_index == 1
 
 
 def test_append_history_replaces_same_run_and_is_bounded() -> None:

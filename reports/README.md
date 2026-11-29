@@ -2,10 +2,11 @@
 
 > 本页由 `scripts/build_doc_index.py` 自动生成，请勿手工编辑。
 
-最新进度：[WEEK-36 - Agent 证据深度加固 / Agent Evidence Depth](weekly/WEEK-36.md)
+最新进度：[WEEK-37 - Flaky 证据与失败聚类 / Flaky Evidence and Clustering](weekly/WEEK-37.md)
 
 ## 周报 / Weekly Reports
 
+- [WEEK-37 - Flaky 证据与失败聚类 / Flaky Evidence and Clustering](weekly/WEEK-37.md)
 - [WEEK-36 - Agent 证据深度加固 / Agent Evidence Depth](weekly/WEEK-36.md)
 - [WEEK-35 - MySQL、缺陷统计与 Agent Runtime 收口 / Quality Closure](weekly/WEEK-35.md)
 - [WEEK-34 - Agent 监控运行时加固 / Agent Monitoring Runtime Hardening](weekly/WEEK-34.md)

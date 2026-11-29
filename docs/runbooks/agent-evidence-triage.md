@@ -11,6 +11,8 @@ performance/smoke/run-01/result.json
 performance/smoke/run-01/locust_stats_history.csv
 performance/smoke/run-01/locust_failures.csv
 performance/smoke/run-01/resources.csv
+allure-*/**/*-result.json
+reruns/<job>/reruns.jsonl
 ```
 
 ## Triage Order
@@ -23,6 +25,7 @@ performance/smoke/run-01/resources.csv
    and resource medians.
 6. For `ios-environment-monitor`, inspect the failed preflight check.
 7. For `flaky-monitor`, verify the same node ID has both PASS and FAILED.
+   Also inspect intermediate rerun events and `failure_signature` clusters.
 8. Preserve `INSUFFICIENT_EVIDENCE` when a required artifact is absent.
 
 ## Failure Boundaries
@@ -35,6 +38,9 @@ performance/smoke/run-01/resources.csv
 | Failure CSV has rows | Performance `FAILED` |
 | Resource CPU above 80% | Capacity candidate, not automatic root cause |
 | Same test passes and fails | Flaky candidate; human review required |
+| Intermediate rerun report exists | Within-run flaky candidate |
+| Allure and JUnit disagree | Preserve FAILED and inspect both sources |
+| Multiple tests share a signature | Failure cluster candidate, not confirmed root cause |
 
 ## Safety
 

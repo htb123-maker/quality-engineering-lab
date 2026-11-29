@@ -114,6 +114,11 @@ The richer details are attached to `agent-monitor.json`. Missing runtime or
 performance evidence keeps the corresponding agent in
 `INSUFFICIENT_EVIDENCE`. No LLM is called in this stage.
 
+Week37 extends flaky evidence with Allure `historyId`/status details and
+intermediate pytest rerun reports. A within-run rerun is sufficient to create a
+flaky candidate without waiting for a second history point. Failure signatures
+are normalized into stable cluster IDs, but do not imply a confirmed root cause.
+
 ## 6. Status Semantics
 
 `PASS`, `FAILED`, `BLOCKED`, `NOT RUN`, `DEFERRED`, and

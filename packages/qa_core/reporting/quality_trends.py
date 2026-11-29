@@ -20,6 +20,7 @@ TrendOutcome = Literal[
     "DEFERRED",
 ]
 TestCaseOutcome = Literal["PASS", "FAILED", "SKIPPED"]
+TestCaseSource = Literal["junit", "allure", "merged"]
 
 REQUIRED_PIPELINE_CHECKS: tuple[str, ...] = (
     "junit:quality-junit",
@@ -56,6 +57,22 @@ class JUnitTestCaseResult(BaseModel):
     node_id: str = Field(min_length=1)
     outcome: TestCaseOutcome
     duration_seconds: float = Field(ge=0.0)
+    source: TestCaseSource = "junit"
+    history_id: str | None = None
+    failure_signature: str | None = None
+
+
+class RerunObservation(BaseModel):
+    """One pytest-rerunfailures attempt preserved as evidence."""
+
+    model_config = ConfigDict(frozen=True)
+
+    node_id: str = Field(min_length=1)
+    phase: str = Field(min_length=1)
+    rerun_index: int = Field(ge=1)
+    failure_signature: str = Field(min_length=1)
+    run_id: str = "local"
+    worker_id: str | None = None
 
 
 class TrendCheck(BaseModel):
@@ -79,6 +96,7 @@ class TrendPoint(BaseModel):
     generated_at: datetime
     checks: tuple[TrendCheck, ...]
     test_cases: tuple[JUnitTestCaseResult, ...] = ()
+    rerun_events: tuple[RerunObservation, ...] = ()
 
     @property
     def overall(self) -> TrendOutcome:
@@ -213,7 +231,7 @@ def discover_checks(artifacts_root: Path) -> tuple[TrendCheck, ...]:
 
 
 def discover_test_cases(artifacts_root: Path) -> tuple[JUnitTestCaseResult, ...]:
-    """Discover individual JUnit cases without inferring from console text."""
+    """Merge JUnit and Allure observations by canonical test node id."""
 
     cases: dict[str, JUnitTestCaseResult] = {}
     for path in sorted(artifacts_root.rglob("*.xml")):
@@ -240,7 +258,104 @@ def discover_test_cases(artifacts_root: Path) -> tuple[JUnitTestCaseResult, ...]
                 outcome=outcome,
                 duration_seconds=float(testcase.attrib.get("time", "0")),
             )
+    for case in discover_allure_test_cases(artifacts_root):
+        existing = cases.get(case.node_id)
+        if existing is None:
+            cases[case.node_id] = case
+            continue
+        merged_outcome: TestCaseOutcome = (
+            "FAILED"
+            if "FAILED" in {existing.outcome, case.outcome}
+            else existing.outcome
+        )
+        cases[case.node_id] = existing.model_copy(
+            update={
+                "outcome": merged_outcome,
+                "source": "merged",
+                "duration_seconds": (
+                    case.duration_seconds
+                    if case.duration_seconds > 0
+                    else existing.duration_seconds
+                ),
+                "history_id": case.history_id,
+                "failure_signature": case.failure_signature,
+            }
+        )
     return tuple(cases.values())
+
+
+def discover_allure_test_cases(
+    artifacts_root: Path,
+) -> tuple[JUnitTestCaseResult, ...]:
+    """Read Allure result JSON without requiring the Allure CLI."""
+
+    cases: dict[str, JUnitTestCaseResult] = {}
+    for path in sorted(artifacts_root.rglob("*-result.json")):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            continue
+        if not isinstance(payload, dict):
+            continue
+        full_name = str(payload.get("fullName") or "").strip()
+        name = str(payload.get("name") or "").strip()
+        node_id = (full_name or name).replace("#", "::")
+        if not node_id:
+            continue
+        status = str(payload.get("status") or "").lower()
+        if status == "passed":
+            outcome: TestCaseOutcome = "PASS"
+        elif status in {"failed", "broken"}:
+            outcome = "FAILED"
+        elif status in {"skipped", "unknown"}:
+            outcome = "SKIPPED"
+        else:
+            continue
+        details = payload.get("statusDetails")
+        signature = None
+        if isinstance(details, dict):
+            raw_signature = details.get("message") or details.get("trace")
+            if isinstance(raw_signature, str) and raw_signature.strip():
+                signature = " ".join(raw_signature.split())[:500]
+        start = payload.get("start")
+        stop = payload.get("stop")
+        duration = (
+            max(0.0, (float(stop) - float(start)) / 1000)
+            if isinstance(start, (int, float)) and isinstance(stop, (int, float))
+            else 0.0
+        )
+        cases[node_id] = JUnitTestCaseResult(
+            node_id=node_id,
+            outcome=outcome,
+            duration_seconds=duration,
+            source="allure",
+            history_id=(
+                str(payload["historyId"])
+                if payload.get("historyId") is not None
+                else None
+            ),
+            failure_signature=signature,
+        )
+    return tuple(cases.values())
+
+
+def discover_rerun_events(artifacts_root: Path) -> tuple[RerunObservation, ...]:
+    """Read append-only pytest rerun evidence emitted by the local plugin."""
+
+    events: list[RerunObservation] = []
+    for path in sorted(artifacts_root.rglob("reruns.jsonl")):
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeError):
+            continue
+        for line in lines:
+            if not line.strip():
+                continue
+            try:
+                events.append(RerunObservation.model_validate_json(line))
+            except ValueError:
+                continue
+    return tuple(events)
 
 
 def missing_required_checks(
@@ -277,6 +392,7 @@ def build_trend_point(
     commit: str,
     checks: Iterable[TrendCheck],
     test_cases: Iterable[JUnitTestCaseResult] = (),
+    rerun_events: Iterable[RerunObservation] = (),
 ) -> TrendPoint:
     return TrendPoint(
         run_id=run_id,
@@ -284,6 +400,7 @@ def build_trend_point(
         generated_at=datetime.now(UTC),
         checks=tuple(checks),
         test_cases=tuple(test_cases),
+        rerun_events=tuple(rerun_events),
     )
 
 

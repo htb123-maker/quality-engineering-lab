@@ -204,3 +204,31 @@ def test_monitor_requires_github_actions_runtime_evidence(
 
     assert report["status"] == "INSUFFICIENT_EVIDENCE"
     assert report["missing_signals"] == ["ci_runtime"]
+
+
+def test_monitor_promotes_current_rerun_to_flaky_failure(tmp_path: Path) -> None:
+    _complete_artifacts(tmp_path)
+    history = tmp_path / "history.json"
+    _history(history)
+    reruns = tmp_path / "collected" / "reruns" / "quality" / "reruns.jsonl"
+    reruns.parent.mkdir(parents=True)
+    reruns.write_text(
+        (
+            '{"node_id":"quality-junit::stable_case","phase":"call",'
+            '"rerun_index":1,"failure_signature":"AssertionError: temporary",'
+            '"run_id":"42"}\n'
+        ),
+        encoding="utf-8",
+    )
+
+    report = build_monitoring_report(
+        tmp_path / "collected",
+        run_id="42",
+        commit="abc123",
+        history_path=history,
+    )
+
+    flaky = next(agent for agent in report["agents"] if agent["id"] == "flaky-monitor")
+    assert report["status"] == "FAILED"
+    assert flaky["outcome"] == "FAILED"
+    assert flaky["details"]["rerun_events"] == 1
