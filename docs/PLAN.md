@@ -1599,3 +1599,45 @@ agents、`requires_human_approval` 和最终 outcome；缺证据返回
 3. 本地运行 Ruff、Mypy、Unit、API、Integration。
 4. 提交、推送并运行 GitHub Actions。
 5. 只有 CI 通过后，Week34 才标记 PASS。
+
+## 20. Week35 质量收口执行计划
+
+状态：implementation and local verification in progress<br>
+日期：2026-11-29<br>
+目标：补 MySQL 兼容专题、缺陷闭环统计、剩余 Agent runtime bridge 和周报/PR
+可追溯性。硬件相关 P1 保持显式 `BLOCKED/DEFERRED`，不作为本轮完成前提。
+
+### P1-A MySQL 兼容专题
+
+1. 增加 opt-in `mysql` Compose profile 和独立 MySQL 8.4 数据卷。
+2. 增加薄 `MysqlCompatibilityClient`，不引入 ORM。
+3. 验证事务回滚、唯一约束、Upsert、JSON、索引和默认隔离级别。
+4. 将 MySQL JUnit 接入统一 Quality Pipeline 和 Trend required checks。
+
+验收：CI 在真实 MySQL 8.4 服务上执行兼容套件并产出 `mysql-junit.xml`。
+
+### P1-B 缺陷闭环统计
+
+1. 通过只读 GitHub API 读取 Issue 和时间线。
+2. 由仓库配置补充生产泄漏、triage 结果和测试/Run/commit 链接元数据。
+3. 计算 MTTR、重开率、重复率、泄漏率、链接完整率、人工审批率和 triage
+   precision。
+4. 缺数据保持 `null` 或 `INSUFFICIENT_EVIDENCE`，不把空数据写成 100%。
+
+验收：Issue `#16` 的真实 API 证据生成 PASS 报告，`automatic_writes=0`。
+
+### P1-C Agent runtime bridge
+
+1. `flaky-monitor` 读取跨 Run 的 JUnit test case 结果。
+2. `ios-environment-monitor` 读取真实 `ios-environment.json`。
+3. `weekly-maintenance` 在独立 weekly/manual workflow 输出报告缺口和未闭合状态。
+4. Flaky 首次只有单次历史时保持 `INSUFFICIENT_EVIDENCE`。
+
+验收：统一 Pipeline 和 weekly workflow 均产出结构化 Agent artifact。
+
+### P2 周报与 PR
+
+1. 写 `reports/weekly/WEEK-35.md` 并重建索引。
+2. 为 Week34、Week35 建立 stacked draft PR。
+3. 记录旧 PR 的合并顺序和待人工处理项，不自动关闭或合并。
+4. 保留硬件缺口：跨主机压力机、设备池、旧 iOS runtime、非充电电量等。

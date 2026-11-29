@@ -175,6 +175,14 @@ class Settings(BaseSettings):
     redis_url: RedisDsn = Field(
         default_factory=lambda: RedisDsn("redis://127.0.0.1:26379/0")
     )
+    mysql_host: str = Field(default="127.0.0.1", min_length=1)
+    mysql_port: int = Field(default=13306, ge=1, le=65535)
+    mysql_database: str = Field(default="qa_compat", min_length=1)
+    mysql_user: str = Field(default="qa", min_length=1)
+    mysql_password: SecretStr = Field(
+        default_factory=lambda: SecretStr("qa-compat-password")
+    )
+    mysql_connect_timeout_seconds: int = Field(default=5, ge=1, le=60)
     catalog_cache_ttl_seconds: int = Field(default=60, ge=1, le=3600)
     catalog_cache_negative_ttl_seconds: int = Field(default=10, ge=1, le=3600)
     job_ttl_seconds: int = Field(default=900, ge=10, le=86_400)

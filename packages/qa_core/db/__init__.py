@@ -12,6 +12,7 @@ from qa_core.db.locks import (
     deadlock_count,
     wait_for_blocking_pair,
 )
+from qa_core.db.mysql import MysqlCompatibilityClient
 from qa_core.db.plans import (
     Plan,
     PlanNode,
@@ -71,6 +72,7 @@ __all__ = [
     "IndexContract",
     "IsolationLevelName",
     "LockWait",
+    "MysqlCompatibilityClient",
     "Plan",
     "PlanNode",
     "SchemaViolation",

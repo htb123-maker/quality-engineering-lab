@@ -2,7 +2,7 @@
 
 > 本页由 `scripts/build_doc_index.py` 自动生成，请勿手工编辑。
 
-共 82 篇设计文档，按主题分组。
+共 85 篇设计文档，按主题分组。
 
 ## 目标与计划 / Goals and Plan
 
@@ -17,12 +17,14 @@
 - [Comprehensive Acceptance and Agent Evaluations](architecture/comprehensive-acceptance-and-agent-evals.md)
 - [Week 23 Cross-Layer E2E / 跨层 E2E](architecture/cross-layer-e2e.md)
 - [Cross-Platform Mobile Framework v1 / 跨平台移动框架 v1](architecture/cross-platform-framework.md)
+- [Defect Closure Metrics](architecture/defect-closure-metrics.md)
 - [Week 24 Fault Recovery / 故障注入与恢复](architecture/fault-recovery.md)
 - [iOS Device Matrix and Parallel Isolation](architecture/ios-device-matrix.md)
 - [iOS Screen Framework](architecture/ios-screen-framework.md)
 - [iOS Stability, Inventory, and Failure Diagnostics](architecture/ios-stability-and-diagnostics.md)
 - [iOS System Interactions](architecture/ios-system-interactions.md)
 - [Mobile Driver Call Chain](architecture/mobile-driver-call-chain.md)
+- [MySQL Compatibility Topic](architecture/mysql-compatibility.md)
 - [性能可观测性与 Trace 关联 / Performance Observability and Trace Correlation](architecture/performance-observability.md)
 - [项目结构与技术栈总览](architecture/project-overview.md)
 - [Quality Pipeline And Trends](architecture/quality-pipeline-and-trends.md)
@@ -94,6 +96,7 @@
 - [iOS XCUITest Simulator and Device Environment Runbook](runbooks/ios-xcuitest-simulator.md)
 - [Local SUT Docker Compose Runbook](runbooks/local-sut-compose.md)
 - [监控栈失败排查 / Monitoring Stack Triage](runbooks/monitoring-stack-triage.md)
+- [MySQL Compatibility Runbook](runbooks/mysql-compatibility.md)
 - [并行数据隔离失败排查 / Parallel Data-Isolation Failure Triage](runbooks/parallel-data-isolation-failures.md)
 - [性能 Smoke 失败排查 / Performance Smoke Triage](runbooks/performance-smoke-triage.md)
 - [Redis Cache and Consistency Triage](runbooks/redis-cache-and-consistency-triage.md)

@@ -19,6 +19,7 @@ TrendOutcome = Literal[
     "BLOCKED",
     "DEFERRED",
 ]
+TestCaseOutcome = Literal["PASS", "FAILED", "SKIPPED"]
 
 REQUIRED_PIPELINE_CHECKS: tuple[str, ...] = (
     "junit:quality-junit",
@@ -26,6 +27,8 @@ REQUIRED_PIPELINE_CHECKS: tuple[str, ...] = (
     "junit:api-junit",
     "junit:android-junit",
     "junit:android-business-junit",
+    "json:defect-metrics/defect-metrics",
+    "junit:mysql-junit",
     "junit:ios-simulator-junit",
     "json:performance/result",
     "json:collected/agent-eval",
@@ -42,6 +45,16 @@ class JUnitCounts(BaseModel):
     failures: int = Field(ge=0)
     errors: int = Field(ge=0)
     skipped: int = Field(ge=0)
+    duration_seconds: float = Field(ge=0.0)
+
+
+class JUnitTestCaseResult(BaseModel):
+    """One individual JUnit test case used for cross-run flaky detection."""
+
+    model_config = ConfigDict(frozen=True)
+
+    node_id: str = Field(min_length=1)
+    outcome: TestCaseOutcome
     duration_seconds: float = Field(ge=0.0)
 
 
@@ -65,6 +78,7 @@ class TrendPoint(BaseModel):
     commit: str = Field(min_length=1)
     generated_at: datetime
     checks: tuple[TrendCheck, ...]
+    test_cases: tuple[JUnitTestCaseResult, ...] = ()
 
     @property
     def overall(self) -> TrendOutcome:
@@ -198,6 +212,37 @@ def discover_checks(artifacts_root: Path) -> tuple[TrendCheck, ...]:
     return tuple(unique)
 
 
+def discover_test_cases(artifacts_root: Path) -> tuple[JUnitTestCaseResult, ...]:
+    """Discover individual JUnit cases without inferring from console text."""
+
+    cases: dict[str, JUnitTestCaseResult] = {}
+    for path in sorted(artifacts_root.rglob("*.xml")):
+        if "junit" not in path.name.casefold():
+            continue
+        try:
+            root = ElementTree.parse(path).getroot()
+        except (OSError, ElementTree.ParseError):
+            continue
+        for testcase in root.findall(".//testcase"):
+            classname = testcase.attrib.get("classname", "").strip()
+            name = testcase.attrib.get("name", "").strip()
+            if not name:
+                continue
+            node_id = f"{classname}::{name}" if classname else name
+            if testcase.find("failure") is not None or testcase.find("error") is not None:
+                outcome: TestCaseOutcome = "FAILED"
+            elif testcase.find("skipped") is not None:
+                outcome = "SKIPPED"
+            else:
+                outcome = "PASS"
+            cases[node_id] = JUnitTestCaseResult(
+                node_id=node_id,
+                outcome=outcome,
+                duration_seconds=float(testcase.attrib.get("time", "0")),
+            )
+    return tuple(cases.values())
+
+
 def missing_required_checks(
     checks: Iterable[TrendCheck],
     required: Iterable[str] = REQUIRED_PIPELINE_CHECKS,
@@ -231,12 +276,14 @@ def build_trend_point(
     run_id: str,
     commit: str,
     checks: Iterable[TrendCheck],
+    test_cases: Iterable[JUnitTestCaseResult] = (),
 ) -> TrendPoint:
     return TrendPoint(
         run_id=run_id,
         commit=commit,
         generated_at=datetime.now(UTC),
         checks=tuple(checks),
+        test_cases=tuple(test_cases),
     )
 
 

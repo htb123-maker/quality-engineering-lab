@@ -1,0 +1,14 @@
+version: 1
+repository: htb123-maker/quality-engineering-lab
+issues:
+  - number: 16
+    production_escape: false
+    triage_outcome: confirmed
+    duplicate_of: null
+    linked_tests:
+      - tests/api/test_negative_inputs.py::test_unsupported_method_returns_the_json_error_contract
+    linked_runs:
+      - https://github.com/htb123-maker/quality-engineering-lab/actions/runs/44864154116
+    linked_commits:
+      - 4ba27ee
+    approval_phrase: explicitly approved closing

@@ -62,6 +62,11 @@ def test_default_settings_are_local_and_safe() -> None:
     assert settings.ios_cloud_local_identifier is None
     assert str(settings.postgres_dsn) == "postgresql://qa:qa@127.0.0.1:15432/qa"
     assert str(settings.redis_url) == "redis://127.0.0.1:26379/0"
+    assert settings.mysql_host == "127.0.0.1"
+    assert settings.mysql_port == 13306
+    assert settings.mysql_database == "qa_compat"
+    assert settings.mysql_user == "qa"
+    assert settings.mysql_password.get_secret_value() == "qa-compat-password"
     assert settings.artifacts_dir == Path("artifacts")
     assert settings.log_level == "INFO"
 

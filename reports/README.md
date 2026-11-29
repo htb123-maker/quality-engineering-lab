@@ -2,10 +2,11 @@
 
 > 本页由 `scripts/build_doc_index.py` 自动生成，请勿手工编辑。
 
-最新进度：[WEEK-34 - Agent 监控运行时加固 / Agent Monitoring Runtime Hardening](weekly/WEEK-34.md)
+最新进度：[WEEK-35 - MySQL、缺陷统计与 Agent Runtime 收口 / Quality Closure](weekly/WEEK-35.md)
 
 ## 周报 / Weekly Reports
 
+- [WEEK-35 - MySQL、缺陷统计与 Agent Runtime 收口 / Quality Closure](weekly/WEEK-35.md)
 - [WEEK-34 - Agent 监控运行时加固 / Agent Monitoring Runtime Hardening](weekly/WEEK-34.md)
 - [WEEK-33 - SUT 商业闭环与真实业务事实](weekly/WEEK-33.md)
 - [WEEK-32 - 综合验收、Agent Eval 与面试证据包](weekly/WEEK-32.md)
