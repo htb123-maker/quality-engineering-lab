@@ -1,11 +1,11 @@
-name: Week 31 Quality Pipeline
+name: Quality Pipeline
 
 on:
   pull_request:
   push:
     branches:
       - main
-      - study/week-31-ci-pipeline
+      - "study/week-*"
   workflow_dispatch:
   schedule:
     - cron: "0 18 * * *"
@@ -32,7 +32,7 @@ jobs:
       - name: Ruff
         run: uv run --no-sync ruff check .
       - name: Mypy
-        run: uv run --no-sync mypy packages tests performance
+        run: uv run --no-sync mypy packages tests performance ai
       - name: Unit tests
         run: |
           mkdir -p artifacts
@@ -50,6 +50,30 @@ jobs:
             artifacts/allure-quality/
             artifacts/quality-junit.xml
             artifacts/defect-drafts/
+          if-no-files-found: ignore
+
+  ai-eval:
+    name: AI Golden Tasks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Run deterministic evidence triage eval
+        run: |
+          mkdir -p artifacts/ai/week32
+          uv run --no-sync python -m ai.evals.run_golden_tasks \
+            --tasks ai/golden_tasks/week32.jsonl \
+            --review ai/evals/week32-human-review.json \
+            --output artifacts/ai/week32/agent-eval.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: week32-ai-eval
+          path: artifacts/ai/week32/
           if-no-files-found: ignore
 
   sut:
@@ -126,8 +150,17 @@ jobs:
             | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Start business SUT and fault injection
+        run: |
+          docker compose -f apps/compose/compose.yaml \
+            --profile fault-injection up \
+            --detach --wait --wait-timeout 120 --build
+      - name: Readiness for Android business E2E
+        run: uv run --no-sync python scripts/check_sut.py --wait-seconds 120
       - name: Boot Android and run smoke
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          QA_RUN_ANDROID_BUSINESS_E2E: "1"
         with:
           api-level: 35
           target: aosp_atd
@@ -136,6 +169,11 @@ jobs:
           disable-animations: true
           script: |
             bash scripts/run_android_linux_smoke.sh emulator-5554
+      - name: Stop business SUT
+        if: always()
+        run: |
+          docker compose -f apps/compose/compose.yaml \
+            --profile fault-injection down --volumes --remove-orphans
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -226,6 +264,20 @@ jobs:
           app_path="artifacts/ios-fixture-simulator-derived/Build/Products/Debug-iphonesimulator/QaIosFixture.app"
           test -d "$app_path"
           xcrun simctl install "$QA_IOS_SIM_CURRENT_UDID" "$app_path"
+      - name: Prebuild WebDriverAgent
+        shell: bash
+        run: |
+          set -euo pipefail
+          module_root="$HOME/.appium/node_modules/appium-xcuitest-driver/node_modules"
+          test -d "$module_root/appium-webdriveragent/WebDriverAgent.xcodeproj"
+          xcodebuild build-for-testing \
+            -project "$module_root/appium-webdriveragent/WebDriverAgent.xcodeproj" \
+            -scheme WebDriverAgentRunner \
+            -derivedDataPath "$module_root" \
+            -destination "id=$QA_IOS_SIM_CURRENT_UDID" \
+            "IPHONEOS_DEPLOYMENT_TARGET=$QA_IOS_SIM_CURRENT_VERSION" \
+            GCC_TREAT_WARNINGS_AS_ERRORS=0 \
+            COMPILER_INDEX_STORE_ENABLE=NO
       - name: Start Appium
         shell: bash
         run: |
@@ -360,6 +412,7 @@ jobs:
     name: Quality trend and evidence index
     needs:
       - quality
+      - ai-eval
       - sut
       - android
       - ios-simulator
@@ -383,6 +436,7 @@ jobs:
         shell: bash
         env:
           QUALITY_RESULT: ${{ needs.quality.result }}
+          AI_EVAL_RESULT: ${{ needs.ai-eval.result }}
           SUT_RESULT: ${{ needs.sut.result }}
           ANDROID_RESULT: ${{ needs.android.result }}
           IOS_SIMULATOR_RESULT: ${{ needs.ios-simulator.result }}
@@ -391,6 +445,7 @@ jobs:
           mkdir -p artifacts/collected/required-jobs
           for entry in \
             "quality:$QUALITY_RESULT" \
+            "ai-eval:$AI_EVAL_RESULT" \
             "sut:$SUT_RESULT" \
             "android:$ANDROID_RESULT" \
             "ios-simulator:$IOS_SIMULATOR_RESULT" \
