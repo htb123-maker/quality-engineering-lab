@@ -1630,7 +1630,7 @@ agents、`requires_human_approval` 和最终 outcome；缺证据返回
 
 1. `flaky-monitor` 读取跨 Run 的 JUnit test case 结果。
 2. `ios-environment-monitor` 读取真实 `ios-environment.json`。
-3. `weekly-maintenance` 在独立 weekly/manual workflow 输出报告缺口和未闭合状态。
+3. `weekly-maintenance` 在统一 Pipeline 的 weekly/manual job 输出报告缺口和未闭合状态。
 4. Flaky 首次只有单次历史时保持 `INSUFFICIENT_EVIDENCE`。
 
 验收：统一 Pipeline 和 weekly workflow 均产出结构化 Agent artifact。

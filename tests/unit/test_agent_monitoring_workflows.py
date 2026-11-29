@@ -12,9 +12,6 @@ PIPELINE_PATH = (
     PROJECT_ROOT / ".github" / "workflows" / "week31-quality-pipeline.yml"
 )
 IOS_CLOUD_PATH = PROJECT_ROOT / ".github" / "workflows" / "ios-fixture-cloud.yml"
-WEEKLY_MAINTENANCE_PATH = (
-    PROJECT_ROOT / ".github" / "workflows" / "weekly-maintenance.yml"
-)
 
 
 def _workflow(path: Path) -> dict[str, Any]:
@@ -119,10 +116,9 @@ def test_quality_pipeline_records_ios_environment_evidence() -> None:
     assert "--output artifacts/ios-environment.json" in step["run"]
 
 
-def test_weekly_maintenance_workflow_is_scheduled_and_read_only() -> None:
-    workflow = _workflow(WEEKLY_MAINTENANCE_PATH)
+def test_weekly_maintenance_runs_from_schedule_or_dispatch() -> None:
+    workflow = _workflow(PIPELINE_PATH)
 
-    assert workflow["permissions"] == {"contents": "read"}
     triggers = workflow.get("on")
     if triggers is None:
         triggers = next(
@@ -131,12 +127,16 @@ def test_weekly_maintenance_workflow_is_scheduled_and_read_only() -> None:
             if isinstance(value, dict) and "schedule" in value
         )
     assert isinstance(triggers, dict)
-    assert triggers["schedule"] == [{"cron": "0 19 * * 0"}]
-    scan = _step(workflow, "scan", "Scan weekly evidence")
+    assert {"cron": "0 19 * * 0"} in triggers["schedule"]
+
+    job = workflow["jobs"]["weekly-maintenance"]
+    assert "workflow_dispatch" in job["if"]
+    assert "schedule" in job["if"]
+    scan = _step(workflow, "weekly-maintenance", "Scan weekly evidence")
     assert "ai.agents.weekly_maintenance" in scan["run"]
     upload = next(
         step
-        for step in workflow["jobs"]["scan"]["steps"]
+        for step in job["steps"]
         if step.get("uses") == "actions/upload-artifact@v4"
     )
     assert "artifacts/weekly-maintenance/" in upload["with"]["path"]

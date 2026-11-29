@@ -95,8 +95,8 @@ weekly reports + trend history
 `ci-monitor`, `performance-monitor`, `ios-environment-monitor`, and
 `flaky-monitor` are runtime agents in the quality pipeline. The first flaky run
 has no cross-run comparison and therefore returns `INSUFFICIENT_EVIDENCE` rather
-than inventing a flaky rate. The weekly maintenance agent runs in a separate
-weekly/manual workflow and produces advisory findings.
+than inventing a flaky rate. The weekly maintenance agent runs from the unified
+pipeline's scheduled/manual trigger and produces advisory findings.
 
 Missing required artifacts are represented as `NOT RUN` checks; a required job's
 green status alone is not accepted as evidence.

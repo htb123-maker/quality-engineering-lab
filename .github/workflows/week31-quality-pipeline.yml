@@ -106,6 +106,29 @@ jobs:
             artifacts/defect-evidence/
           if-no-files-found: ignore
 
+  weekly-maintenance:
+    name: Weekly maintenance scan
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Scan weekly evidence
+        run: |
+          uv run --no-sync python -m ai.agents.weekly_maintenance \
+            --reports-root reports/weekly \
+            --output artifacts/weekly-maintenance/weekly-maintenance.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: week35-weekly-maintenance
+          path: artifacts/weekly-maintenance/
+          if-no-files-found: ignore
+
   sut:
     name: Compose SUT and cross-layer tests
     runs-on: ubuntu-latest

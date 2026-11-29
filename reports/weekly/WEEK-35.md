@@ -40,7 +40,7 @@ MySQL 8.4 compatibility
 
 - `flaky-monitor` 读取单测试 JUnit 结果和 quality history。
 - `ios-environment-monitor` 读取真实 `ios-environment.json`。
-- `weekly-maintenance` 在独立 scheduled/manual workflow 中扫描周报和趋势。
+- `weekly-maintenance` 在统一 Pipeline 的 scheduled/manual job 中扫描周报和趋势。
 - Flaky 首次没有跨 Run 样本时返回 `INSUFFICIENT_EVIDENCE`。
 
 ## 本地验证 / Local Verification
