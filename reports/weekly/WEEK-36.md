@@ -4,7 +4,9 @@
 - 日期 / Date: 2026-11-29
 - 分支 / Branch: `study/week-36-agent-evidence-depth`
 - 基线提交 / Base Commit: `482c70a`
-- 状态 / Status: **实施中 / IN PROGRESS - LOCAL VERIFIED, CI NOT RUN**
+- 验证提交 / Verified Commit: `3f57c4b`
+- PR: [#25](https://github.com/htb123-maker/quality-engineering-lab/pull/25)
+- 状态 / Status: **通过 / PASS - LOCAL AND PR CI VERIFIED**
 
 ## 计划目标 / Plan Goal
 
@@ -44,7 +46,11 @@ GitHub Actions jobs/steps/failed logs
 | Artifact monitor focused tests | PASS | 19 passed |
 | Ruff | PASS | `All checks passed!` |
 | Mypy | PASS | no issues in changed evidence modules |
-| Unified PR CI | NOT RUN | pending |
+| Full unit regression | PASS | `432 passed in 9.38s` |
+| GitHub runtime PR CI | PASS | Run `46270504701`，11 jobs，0 failed |
+| Performance PR CI | PASS | 41 samples，max p95 23 ms，0 failure rows |
+| Agent Monitor | PASS | `missing_signals=[]`，`automatic_writes=0` |
+| Unified PR CI | PASS | Run `46270504701` 全部 required jobs 与 Trend |
 
 ## 真实性能证据 / Real Performance Evidence
 
@@ -52,25 +58,24 @@ GitHub Actions jobs/steps/failed logs
 
 | Metric | Value |
 | --- | ---: |
-| Locust history samples | 40 |
+| Locust history samples | 41 |
 | Peak users | 4 |
-| Max RPS | 9.75 |
-| Max p95 | 17 ms |
+| Max RPS | 9.5 |
+| Max p95 | 23 ms |
 | Failure rows | 0 |
-| API median CPU | 3.49% |
+| API median CPU | 13.37% |
 | PostgreSQL median CPU | 0.03% |
-| Redis median CPU | 0.515% |
+| Redis median CPU | 0.625% |
 
 ## 未验证项 / Unverified Items
 
 - 当前最终 Run 全部成功，因此新 collector 没有下载真实失败日志；
-  失败日志路径由 MockTransport 契约测试覆盖，统一 CI 会验证成功 Run 路径。
+  失败日志路径由 MockTransport 契约测试覆盖。
 - 本轮仍不解析 Allure 附件和 rerun 记录。
 - 本轮仍不调用 LLM，token、成本和模型延迟指标不适用。
 - 硬件 P1 缺口保持不变。
 
 ## 下一步 / Next
 
-1. 推送 Week36 并运行统一 PR CI。
-2. 更新真实 Run 结果和最终状态。
-3. 后续可评估 Allure/history 深挖和受控 LLM 分析层。
+1. 人工评审 PR #25 并决定是否进入下一层证据分析。
+2. 后续可评估 Allure/history 深挖和受控 LLM 分析层。
