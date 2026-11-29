@@ -37,7 +37,8 @@ def test_weekly_report_is_advisory_and_never_writes_documents(tmp_path: Path) ->
 
     report = build_weekly_report(reports)
 
-    assert report["status"] == "PARTIAL"
+    assert report["outcome"] == "PARTIAL"
+    assert "status" not in report
     assert report["automatic_writes"] == 0
     assert report["missing_week_numbers"] == [2]
     assert report["unresolved_week_numbers"] == [3]

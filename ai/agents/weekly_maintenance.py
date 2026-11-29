@@ -109,10 +109,10 @@ def build_weekly_report(
                     }
                 )
 
-    status = "PARTIAL" if findings else "PASS"
+    outcome = "PARTIAL" if findings else "PASS"
     return {
         "schema_version": 1,
-        "status": status,
+        "outcome": outcome,
         "reports_scanned": len(reports),
         "missing_week_numbers": missing,
         "unresolved_week_numbers": [
@@ -148,7 +148,7 @@ def main() -> int:
         encoding="utf-8",
     )
     print(
-        f"weekly-maintenance status={report['status']} "
+        f"weekly-maintenance outcome={report['outcome']} "
         f"reports={report['reports_scanned']} findings={len(report['findings'])}"
     )
     return 0
