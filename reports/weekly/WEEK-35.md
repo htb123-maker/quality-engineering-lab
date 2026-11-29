@@ -4,7 +4,9 @@
 - 日期 / Date: 2026-11-29
 - 分支 / Branch: `study/week-35-quality-closure`
 - 基线提交 / Base Commit: `fecf2cc`
-- 状态 / Status: **实施中 / IN PROGRESS - LOCAL VERIFIED, CI NOT RUN**
+- 验证提交 / Verified Commit: `38c59b2`
+- PR: [#18](https://github.com/htb123-maker/quality-engineering-lab/pull/18)
+- 状态 / Status: **通过 / PASS - LOCAL AND CI VERIFIED**
 
 ## 目标 / Goal
 
@@ -43,7 +45,7 @@ MySQL 8.4 compatibility
 - `weekly-maintenance` 在统一 Pipeline 的 scheduled/manual job 中扫描周报和趋势。
 - Flaky 首次没有跨 Run 样本时返回 `INSUFFICIENT_EVIDENCE`。
 
-## 本地验证 / Local Verification
+## 验证 / Verification
 
 | Check | Result | Evidence |
 | --- | --- | --- |
@@ -53,9 +55,14 @@ MySQL 8.4 compatibility
 | Compose config | PASS | `docker compose --profile mysql config --quiet` |
 | Defect metrics | PASS | real Issue `#16`; MTTR `14.803h` |
 | Defect automatic writes | PASS | `0` |
-| Weekly maintenance runtime | PARTIAL | 31 reports scanned; 9 findings preserved |
+| Weekly maintenance job | PASS | Run `46228744272`; 32 reports scanned; 10 findings preserved |
 | MySQL real service | PASS | MySQL 8.4 InnoDB ready; `6 passed in 1.00s` |
-| Unified CI | NOT RUN | Code not pushed yet |
+| MySQL CI job | PASS | Run `46229179338`; `6 passed` |
+| Defect metrics CI job | PASS | Run `46229179338`; `automatic_writes=0` |
+| iOS environment monitor | PASS | `ios-environment.json` consumed by runtime monitor |
+| Flaky baseline | INSUFFICIENT_EVIDENCE | Run `46226387403`; first history point only |
+| Flaky cross-run monitor | PASS | Run `46229179338`; 765 observed tests, 0 candidates |
+| Unified PR CI | PASS | Run `46229179338`; all required jobs and Trend PASS |
 
 ## 缺陷指标 / Defect Metrics
 
@@ -85,9 +92,9 @@ MySQL 8.4 compatibility
 
 ## 未验证与限制 / Unverified and Limits
 
-- MySQL 本地真实服务已执行；统一 CI 仍需在干净 Runner 上复验。
-- Flaky 第一次运行只建立 history，第二次才能形成稳定比较。
+- Flaky 第一次运行只建立 history；本次已用第二次 Run 完成稳定比较。
 - Weekly maintenance 当前是 advisory，不是阻塞门禁。
+- 缺陷统计目前只有 Issue `#16` 一个真实样本，趋势意义有限。
 - 现有 P1 硬件缺口保持不变：
   - 跨主机 Locust；
   - Android 设备池；
@@ -97,9 +104,9 @@ MySQL 8.4 compatibility
 
 ## 下一步 / Next
 
-1. 推送并运行统一 Quality Pipeline。
-2. 运行 weekly maintenance job。
-3. 更新本文真实 Run 证据和最终状态。
+1. 人工评审并决定 stacked PR 的合并顺序。
+2. 在硬件条件变化后重试 P1 设备、跨主机和旧 runtime 项。
+3. 增加更多真实缺陷样本后再判断 MTTR、重开率和泄漏率趋势。
 
 ## PR 收尾 / Pull Request Stack
 
