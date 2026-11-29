@@ -38,10 +38,32 @@ def _complete_artifacts(root: Path) -> None:
         "ios-simulator-junit.xml",
     ):
         _junit(root / "collected" / name)
-    _json(root / "collected" / "smoke" / "result.json", {"slo_passed": True})
+    performance = root / "collected" / "smoke"
+    _json(performance / "result.json", {"slo_passed": True})
+    performance.mkdir(parents=True, exist_ok=True)
+    (performance / "locust_stats_history.csv").write_text(
+        "Timestamp,User Count,Requests/s,95%,Total Failure Count\n1,2,10,20,0\n",
+        encoding="utf-8",
+    )
+    (performance / "resources.csv").write_text(
+        (
+            "timestamp,run_id,profile,service,cpu_percent,memory_usage_bytes,"
+            "memory_limit_bytes,network_io_bytes,block_io_bytes\n"
+            "t,r,p,api,10,100,1000,10,20\n"
+        ),
+        encoding="utf-8",
+    )
+    (performance / "locust_failures.csv").write_text(
+        "Method,Name,Error,Occurrences,First Seen,Last Seen\n",
+        encoding="utf-8",
+    )
     _json(root / "collected" / "agent-eval.json", {"status": "PASS"})
     _json(root / "collected" / "defect-metrics.json", {"status": "PASS"})
     _json(root / "collected" / "ios-environment.json", {"passed": True})
+    _json(
+        root / "collected" / "github-actions" / "jobs.json",
+        {"status": "PASS", "total_jobs": 1, "failed_jobs": []},
+    )
 
 
 def _history(path: Path) -> None:
@@ -93,6 +115,11 @@ def test_monitor_maps_real_artifacts_to_ci_and_performance_agents(
         "performance-monitor",
     }
     assert all(agent["outcome"] == "PASS" for agent in report["agents"])
+    performance = next(
+        agent for agent in report["agents"] if agent["id"] == "performance-monitor"
+    )
+    assert performance["details"]["locust"]["peak_users"] == 2
+    assert performance["details"]["resources"]["api"]["cpu_percent"] == 10
     assert report["automatic_writes"] == 0
 
 
@@ -135,3 +162,45 @@ def test_monitor_preserves_failed_junit_evidence(tmp_path: Path) -> None:
     ci = next(agent for agent in report["agents"] if agent["id"] == "ci-monitor")
     assert ci["outcome"] == "FAILED"
     assert ci["suspected_layer"] == "api"
+
+
+def test_monitor_requires_locust_history_for_performance_pass(
+    tmp_path: Path,
+) -> None:
+    _complete_artifacts(tmp_path)
+    history = tmp_path / "history.json"
+    _history(history)
+    (tmp_path / "collected" / "smoke" / "locust_stats_history.csv").unlink()
+
+    report = build_monitoring_report(
+        tmp_path / "collected",
+        run_id="42",
+        commit="abc123",
+        history_path=history,
+    )
+
+    performance = next(
+        agent for agent in report["agents"] if agent["id"] == "performance-monitor"
+    )
+    assert report["status"] == "INSUFFICIENT_EVIDENCE"
+    assert performance["outcome"] == "INSUFFICIENT_EVIDENCE"
+    assert "locust_stats_history.csv" in performance["reason"]
+
+
+def test_monitor_requires_github_actions_runtime_evidence(
+    tmp_path: Path,
+) -> None:
+    _complete_artifacts(tmp_path)
+    history = tmp_path / "history.json"
+    _history(history)
+    (tmp_path / "collected" / "github-actions" / "jobs.json").unlink()
+
+    report = build_monitoring_report(
+        tmp_path / "collected",
+        run_id="42",
+        commit="abc123",
+        history_path=history,
+    )
+
+    assert report["status"] == "INSUFFICIENT_EVIDENCE"
+    assert report["missing_signals"] == ["ci_runtime"]

@@ -2,7 +2,7 @@
 
 > 本页由 `scripts/build_doc_index.py` 自动生成，请勿手工编辑。
 
-共 85 篇设计文档，按主题分组。
+共 87 篇设计文档，按主题分组。
 
 ## 目标与计划 / Goals and Plan
 
@@ -11,6 +11,7 @@
 
 ## 架构与结构图 / Architecture
 
+- [Agent Evidence Adapters](architecture/agent-evidence-adapters.md)
 - [Android Device Matrix and Parallel Evidence](architecture/android-device-matrix.md)
 - [Android Screen Framework](architecture/android-screen-framework.md)
 - [Android System Interactions](architecture/android-system-interactions.md)
@@ -61,6 +62,7 @@
 
 ## 排障手册 / Runbooks
 
+- [Agent Evidence Triage Runbook](runbooks/agent-evidence-triage.md)
 - [Android Wireless ADB Disconnect and Session Recovery](runbooks/android-adb-transport-recovery.md)
 - [Android Appium Multi-Instance and Port Isolation](runbooks/android-appium-multi-instance.md)
 - [Android Cross-Host Appium Device Pool](runbooks/android-cross-host-device-pool.md)

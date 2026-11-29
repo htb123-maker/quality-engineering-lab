@@ -56,6 +56,27 @@ def test_quality_pipeline_runs_monitor_and_requires_full_evidence() -> None:
     assert "artifacts/collected/agent-monitor.json" in upload["with"]["path"]
 
 
+def test_quality_pipeline_collects_github_actions_runtime_evidence() -> None:
+    workflow = _workflow(PIPELINE_PATH)
+
+    collect = _step(
+        workflow,
+        "trends",
+        "Collect GitHub Actions runtime evidence",
+    )
+    assert "ai.agents.github_actions_evidence" in collect["run"]
+    assert '--repository "${{ github.repository }}"' in collect["run"]
+    assert '--run-id "${{ github.run_id }}"' in collect["run"]
+    assert "--fail-on-error" not in collect["run"]
+
+    upload = next(
+        step
+        for step in workflow["jobs"]["trends"]["steps"]
+        if step.get("uses") == "actions/upload-artifact@v4"
+    )
+    assert "artifacts/collected/github-actions/" in upload["with"]["path"]
+
+
 def test_quality_pipeline_reuses_prebuilt_wda_derived_data() -> None:
     workflow = _workflow(PIPELINE_PATH)
     ios_job = workflow["jobs"]["ios-simulator"]
