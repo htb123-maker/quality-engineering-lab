@@ -575,6 +575,14 @@ jobs:
                 > "artifacts/collected/required-jobs/${name}.json"
             fi
           done
+      - name: Collect GitHub Actions runtime evidence
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          uv run --no-sync python -m ai.agents.github_actions_evidence \
+            --repository "${{ github.repository }}" \
+            --run-id "${{ github.run_id }}" \
+            --output artifacts/collected/github-actions
       - uses: actions/cache/restore@v4
         with:
           path: artifacts/quality-history
@@ -616,4 +624,5 @@ jobs:
             artifacts/quality-trends/
             artifacts/collected/agent-monitor.json
             artifacts/collected/required-jobs/
+            artifacts/collected/github-actions/
           if-no-files-found: ignore

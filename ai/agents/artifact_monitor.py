@@ -22,9 +22,14 @@ from ai.agents.evidence_triage import (
     TriageFinding,
 )
 from ai.agents.flaky_monitor import build_flaky_finding
+from ai.agents.performance_evidence import (
+    find_performance_run,
+    summarize_performance_evidence,
+)
 
 REQUIRED_SIGNALS = (
     "quality",
+    "ci_runtime",
     "defect_metrics",
     "sut",
     "api",
@@ -86,8 +91,10 @@ def _json_state(path: Path | None, *, key: str) -> SignalState:
 def collect_artifact_signals(root: Path) -> ArtifactSignals:
     """Map standard pipeline artifacts onto one deterministic signal set."""
 
+    performance_run = find_performance_run(root)
     paths: dict[str, Path | None] = {
         "quality": _find_file(root, "quality-junit.xml"),
+        "ci_runtime": _find_file(root, "jobs.json"),
         "defect_metrics": _find_file(root, "defect-metrics.json"),
         "sut": _find_file(root, "sut-junit.xml"),
         "api": _find_file(root, "api-junit.xml"),
@@ -96,7 +103,7 @@ def collect_artifact_signals(root: Path) -> ArtifactSignals:
         "mysql": _find_file(root, "mysql-junit.xml"),
         "ios_environment": _find_file(root, "ios-environment.json"),
         "ios_simulator": _find_file(root, "ios-simulator-junit.xml"),
-        "performance": _find_file(root, "result.json"),
+        "performance": performance_run / "result.json" if performance_run else None,
         "agent_eval": _find_file(root, "agent-eval.json"),
     }
     signals: dict[str, SignalState] = {}
@@ -111,7 +118,7 @@ def collect_artifact_signals(root: Path) -> ArtifactSignals:
             performance_evidence.append(str(path))
         elif name == "ios_environment":
             state = _json_state(path, key="passed")
-        elif name in {"agent_eval", "defect_metrics"}:
+        elif name in {"agent_eval", "ci_runtime", "defect_metrics"}:
             state = _json_state(path, key="status")
         else:
             state = _junit_state(path)
@@ -128,8 +135,10 @@ def collect_artifact_signals(root: Path) -> ArtifactSignals:
 def _agent_payload(
     agent_id: str,
     finding: TriageFinding,
+    *,
+    details: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    return {
+    payload = {
         "id": agent_id,
         "outcome": finding.outcome,
         "suspected_layer": finding.suspected_layer,
@@ -146,6 +155,9 @@ def _agent_payload(
         "requires_human_approval": finding.requires_human_approval,
         "reason": finding.reason,
     }
+    if details is not None:
+        payload["details"] = details
+    return payload
 
 
 def build_monitoring_report(
@@ -164,10 +176,48 @@ def build_monitoring_report(
         signals=collected.signals,
         evidence=collected.evidence,
     )
+    ci_runtime_path = _find_file(artifacts_root, "jobs.json")
+    ci_runtime = _read_json(ci_runtime_path)
+    ci_payload = _agent_payload(
+        "ci-monitor",
+        ci_finding,
+        details=(
+            {
+                "runtime_status": ci_runtime.get("status"),
+                "total_jobs": ci_runtime.get("total_jobs"),
+                "failed_jobs": ci_runtime.get("failed_jobs", []),
+                "repository": ci_runtime.get("repository"),
+            }
+            if ci_runtime
+            else None
+        ),
+    )
+    if ci_runtime_path is not None:
+        runtime_evidence = {str(ci_runtime_path)}
+        runtime_evidence.update(
+            str(path)
+            for path in artifacts_root.glob("github-actions/logs/*.log")
+        )
+        ci_payload["evidence_paths"] = sorted(
+            set(ci_payload["evidence_paths"]) | runtime_evidence
+        )
     performance_finding = triage.triage(
         signals={"performance": collected.signals["performance"]},
         evidence=collected.performance_evidence,
     )
+    performance_evidence = summarize_performance_evidence(artifacts_root)
+    performance_payload = _agent_payload(
+        "performance-monitor",
+        performance_finding,
+        details=performance_evidence,
+    )
+    if (
+        performance_payload["outcome"] == "PASS"
+        and performance_evidence["status"] != "PASS"
+    ):
+        performance_payload["outcome"] = performance_evidence["status"]
+        performance_payload["requires_human_approval"] = True
+        performance_payload["reason"] = str(performance_evidence["reason"])
     ios_environment_path = _find_file(artifacts_root, "ios-environment.json")
     ios_environment_finding = triage.triage(
         signals={"ios_environment": collected.signals["ios_environment"]},
@@ -179,14 +229,14 @@ def build_monitoring_report(
         history,
     )
     findings = (
-        _agent_payload("ci-monitor", ci_finding),
-        _agent_payload("performance-monitor", performance_finding),
+        ci_payload,
+        performance_payload,
         _agent_payload("ios-environment-monitor", ios_environment_finding),
         flaky_finding,
     )
     blocking_outcomes = {
-        ci_finding.outcome,
-        performance_finding.outcome,
+        ci_payload["outcome"],
+        performance_payload["outcome"],
         ios_environment_finding.outcome,
         flaky_finding["outcome"],
     }
@@ -216,6 +266,16 @@ def build_monitoring_report(
             finding["requires_human_approval"] for finding in findings
         ),
     }
+
+
+def _read_json(path: Path | None) -> dict[str, Any] | None:
+    if path is None:
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return None
+    return payload if isinstance(payload, dict) else None
 
 
 def parse_args() -> argparse.Namespace:

@@ -101,14 +101,27 @@ pipeline's scheduled/manual trigger and produces advisory findings.
 Missing required artifacts are represented as `NOT RUN` checks; a required job's
 green status alone is not accepted as evidence.
 
-## 5. Status Semantics
+## 5. Week36 Evidence Depth
+
+Week36 extends the deterministic runtime bridge:
+
+- `github-actions/jobs.json` records job/step conclusions and suspected layers;
+- failed-job logs are bounded and retained only for failed jobs;
+- `performance-monitor` reads Locust history, failure CSV, and resource CSV
+  instead of only the final SLO boolean.
+
+The richer details are attached to `agent-monitor.json`. Missing runtime or
+performance evidence keeps the corresponding agent in
+`INSUFFICIENT_EVIDENCE`. No LLM is called in this stage.
+
+## 6. Status Semantics
 
 `PASS`, `FAILED`, `BLOCKED`, `NOT RUN`, `DEFERRED`, and
 `INSUFFICIENT_EVIDENCE` are distinct states. A missing report is not converted
 to success. The weekly report records the real environment for every result and
 keeps inherited iOS or provider gaps open until new evidence closes them.
 
-## 6. Human Boundaries
+## 7. Human Boundaries
 
 The pipeline can prove that code and tests ran. It cannot prove that a product
 owner accepts an Agent suggestion or that a defect should be closed. Those

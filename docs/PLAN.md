@@ -1641,3 +1641,35 @@ agents、`requires_human_approval` 和最终 outcome；缺证据返回
 2. 为 Week34、Week35 建立 stacked draft PR。
 3. 记录旧 PR 的合并顺序和待人工处理项，不自动关闭或合并。
 4. 保留硬件缺口：跨主机压力机、设备池、旧 iOS runtime、非充电电量等。
+
+## 21. Week36 Agent 证据深度执行计划
+
+状态：implementation and local verification in progress<br>
+日期：2026-11-29<br>
+目标：不增加 Agent 数量，先提高 CI 与性能证据的可解释性，为后续受控 LLM
+分析层提供稳定输入。
+
+### P1-A GitHub Actions Runtime Evidence
+
+1. 新增只读 GitHub API 采集器，读取当前 Run 的 job/step 状态。
+2. 仅对 failed/cancelled/timed-out job 下载有界日志。
+3. 生成 `github-actions/jobs.json` 和失败日志 artifact。
+4. `ci-monitor` 将 runtime summary 和证据路径写入 `agent-monitor.json`。
+
+验收：真实 Run 可采集 job/step；失败 fixture 能保留 failed step 和 cause marker。
+
+### P1-B Performance Evidence Adapter
+
+1. 通过 `slo_passed` schema 定位真实 performance run。
+2. 读取 Locust history、failures、resources 和 SLO result。
+3. 输出 peak users、RPS、p95、failure rows、service resource medians。
+4. 缺少 CSV 或资源证据时返回 `INSUFFICIENT_EVIDENCE`。
+
+验收：真实 Week25 smoke artifact 返回 PASS；缺少 history 的 fixture 被拒绝。
+
+### P2 文档与验收
+
+1. 更新 Agent 架构和 evidence triage runbook。
+2. 更新 Week36 周报和文档索引。
+3. 运行 Unit、Ruff、Mypy 和统一 PR CI。
+4. LLM 调用仍不进入本轮，避免 token、成本和幻觉指标失真。
