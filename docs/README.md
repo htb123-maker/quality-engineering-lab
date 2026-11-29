@@ -2,7 +2,7 @@
 
 > 本页由 `scripts/build_doc_index.py` 自动生成，请勿手工编辑。
 
-共 71 篇设计文档，按主题分组。
+共 74 篇设计文档，按主题分组。
 
 ## 目标与计划 / Goals and Plan
 
@@ -24,6 +24,7 @@
 - [Mobile Driver Call Chain](architecture/mobile-driver-call-chain.md)
 - [性能可观测性与 Trace 关联 / Performance Observability and Trace Correlation](architecture/performance-observability.md)
 - [项目结构与技术栈总览](architecture/project-overview.md)
+- [Quality Pipeline And Trends](architecture/quality-pipeline-and-trends.md)
 
 ## 架构决策 / ADR
 
@@ -39,6 +40,7 @@
 - [ADR-0010: 并行连接预算、故障注入与缺陷草稿](adr/0010-parallel-budgets-fault-injection-and-defect-drafts.md)
 - [ADR-0011: 独立性能环境与机器可判定 SLO](adr/0011-isolated-performance-environment-and-slo-gates.md)
 - [ADR-0012: 性能指标、Trace 与监控栈边界](adr/0012-performance-observability-and-trace-correlation.md)
+- [ADR-0013: CI Required Evidence, Optional Cloud, and Bounded Trends](adr/0013-ci-pipeline-required-evidence-and-trends.md)
 
 ## 测试策略 / Test Strategy
 
@@ -85,6 +87,7 @@
 - [性能 Smoke 失败排查 / Performance Smoke Triage](runbooks/performance-smoke-triage.md)
 - [Redis Cache and Consistency Triage](runbooks/redis-cache-and-consistency-triage.md)
 - [Week 1 Environment Recovery](runbooks/week1-environment-recovery.md)
+- [Week 31 Quality Pipeline](runbooks/week31-quality-pipeline.md)
 - [Yuque Project Hub Runbook](runbooks/yuque-project-hub.md)
 
 ## 其他 / Other
