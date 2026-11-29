@@ -12,6 +12,7 @@ from qa_core.reporting import (
     append_history,
     build_trend_point,
     discover_checks,
+    discover_test_cases,
     load_quality_governance,
     missing_required_checks,
     parse_junit,
@@ -81,6 +82,28 @@ def test_performance_slo_failure_is_failed(tmp_path: Path) -> None:
 
     assert [(check.name, check.outcome) for check in checks] == [
         ("json:performance/result", "FAILED")
+    ]
+
+
+def test_discover_test_cases_preserves_individual_outcomes(tmp_path: Path) -> None:
+    path = tmp_path / "quality-junit.xml"
+    path.write_text(
+        """
+<testsuite tests="2" failures="1" errors="0" skipped="0" time="0.4">
+  <testcase classname="tests.example" name="test_pass" time="0.1"/>
+  <testcase classname="tests.example" name="test_fail" time="0.3">
+    <failure message="boom"/>
+  </testcase>
+</testsuite>
+""",
+        encoding="utf-8",
+    )
+
+    cases = discover_test_cases(tmp_path)
+
+    assert [(case.node_id, case.outcome) for case in cases] == [
+        ("tests.example::test_pass", "PASS"),
+        ("tests.example::test_fail", "FAILED"),
     ]
 
 

@@ -9,20 +9,29 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
-from qa_core.reporting import parse_junit
+from qa_core.reporting import (
+    TrendHistory,
+    discover_test_cases,
+    load_history,
+    parse_junit,
+)
 
 from ai.agents.evidence_triage import (
     EvidenceTriageAgent,
     SignalState,
     TriageFinding,
 )
+from ai.agents.flaky_monitor import build_flaky_finding
 
 REQUIRED_SIGNALS = (
     "quality",
+    "defect_metrics",
     "sut",
     "api",
     "android",
     "android_business",
+    "ios_environment",
+    "mysql",
     "ios_simulator",
     "performance",
     "agent_eval",
@@ -79,10 +88,13 @@ def collect_artifact_signals(root: Path) -> ArtifactSignals:
 
     paths: dict[str, Path | None] = {
         "quality": _find_file(root, "quality-junit.xml"),
+        "defect_metrics": _find_file(root, "defect-metrics.json"),
         "sut": _find_file(root, "sut-junit.xml"),
         "api": _find_file(root, "api-junit.xml"),
         "android": _find_file(root, "android-junit.xml"),
         "android_business": _find_file(root, "android-business-junit.xml"),
+        "mysql": _find_file(root, "mysql-junit.xml"),
+        "ios_environment": _find_file(root, "ios-environment.json"),
         "ios_simulator": _find_file(root, "ios-simulator-junit.xml"),
         "performance": _find_file(root, "result.json"),
         "agent_eval": _find_file(root, "agent-eval.json"),
@@ -97,7 +109,9 @@ def collect_artifact_signals(root: Path) -> ArtifactSignals:
         if name == "performance":
             state = _json_state(path, key="slo_passed")
             performance_evidence.append(str(path))
-        elif name == "agent_eval":
+        elif name == "ios_environment":
+            state = _json_state(path, key="passed")
+        elif name in {"agent_eval", "defect_metrics"}:
             state = _json_state(path, key="status")
         else:
             state = _junit_state(path)
@@ -140,8 +154,9 @@ def build_monitoring_report(
     run_id: str,
     commit: str,
     generated_at: float | None = None,
+    history_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Run the first two real monitoring agents over collected artifacts."""
+    """Run the read-only monitoring agents over collected artifacts."""
 
     collected = collect_artifact_signals(artifacts_root)
     triage = EvidenceTriageAgent()
@@ -153,18 +168,33 @@ def build_monitoring_report(
         signals={"performance": collected.signals["performance"]},
         evidence=collected.performance_evidence,
     )
+    ios_environment_path = _find_file(artifacts_root, "ios-environment.json")
+    ios_environment_finding = triage.triage(
+        signals={"ios_environment": collected.signals["ios_environment"]},
+        evidence=(str(ios_environment_path),) if ios_environment_path else (),
+    )
+    history = load_history(history_path) if history_path else TrendHistory()
+    flaky_finding = build_flaky_finding(
+        discover_test_cases(artifacts_root),
+        history,
+    )
     findings = (
         _agent_payload("ci-monitor", ci_finding),
         _agent_payload("performance-monitor", performance_finding),
+        _agent_payload("ios-environment-monitor", ios_environment_finding),
+        flaky_finding,
     )
-    if "FAILED" in {ci_finding.outcome, performance_finding.outcome}:
-        status = "FAILED"
-    elif "INSUFFICIENT_EVIDENCE" in {
+    blocking_outcomes = {
         ci_finding.outcome,
         performance_finding.outcome,
-    }:
+        ios_environment_finding.outcome,
+        flaky_finding["outcome"],
+    }
+    if "FAILED" in blocking_outcomes:
+        status = "FAILED"
+    elif "INSUFFICIENT_EVIDENCE" in blocking_outcomes:
         status = "INSUFFICIENT_EVIDENCE"
-    elif "BLOCKED" in {ci_finding.outcome, performance_finding.outcome}:
+    elif "BLOCKED" in blocking_outcomes:
         status = "BLOCKED"
     else:
         status = "PASS"
@@ -194,6 +224,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--commit", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--history", type=Path)
     parser.add_argument("--fail-on-incomplete", action="store_true")
     return parser.parse_args()
 
@@ -204,6 +235,7 @@ def main() -> int:
         args.artifacts_root,
         run_id=args.run_id,
         commit=args.commit,
+        history_path=args.history,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(

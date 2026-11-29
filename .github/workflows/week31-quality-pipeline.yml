@@ -14,6 +14,7 @@ on:
 permissions:
   actions: read
   contents: read
+  issues: read
 
 env:
   PYTHONPATH: packages
@@ -75,6 +76,57 @@ jobs:
         with:
           name: week32-ai-eval
           path: artifacts/ai/week32/
+          if-no-files-found: ignore
+
+  defect-metrics:
+    name: Defect lifecycle metrics
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Build read-only defect metrics
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          uv run --no-sync python scripts/build_defect_metrics.py \
+            --config configs/defect-tracking.yaml \
+            --output artifacts/defect-metrics/defect-metrics.json \
+            --evidence-dir artifacts/defect-evidence \
+            --fail-on-incomplete
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: week35-defect-metrics
+          path: |
+            artifacts/defect-metrics/
+            artifacts/defect-evidence/
+          if-no-files-found: ignore
+
+  weekly-maintenance:
+    name: Weekly maintenance scan
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Scan weekly evidence
+        run: |
+          uv run --no-sync python -m ai.agents.weekly_maintenance \
+            --reports-root reports/weekly \
+            --output artifacts/weekly-maintenance/weekly-maintenance.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: week35-weekly-maintenance
+          path: artifacts/weekly-maintenance/
           if-no-files-found: ignore
 
   sut:
@@ -179,6 +231,46 @@ jobs:
         if: always()
         with:
           name: week31-android
+          path: artifacts/
+          if-no-files-found: ignore
+
+  mysql:
+    name: MySQL compatibility and dialect tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Start MySQL compatibility database
+        run: |
+          docker compose -f apps/compose/compose.yaml \
+            --profile mysql up --detach --wait --wait-timeout 120 mysql
+      - name: Run MySQL compatibility tests
+        env:
+          QA_REQUIRE_MYSQL: "1"
+        run: |
+          mkdir -p artifacts
+          uv run --no-sync pytest tests/integration/test_mysql_compatibility.py -q \
+            --alluredir=artifacts/allure-mysql \
+            --junitxml=artifacts/mysql-junit.xml
+      - name: MySQL logs
+        if: always()
+        run: |
+          mkdir -p artifacts
+          docker compose -f apps/compose/compose.yaml \
+            --profile mysql logs --no-color mysql > artifacts/mysql-compose.log
+      - name: Stop MySQL compatibility database
+        if: always()
+        run: |
+          docker compose -f apps/compose/compose.yaml \
+            --profile mysql down --volumes --remove-orphans
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: week31-mysql
           path: artifacts/
           if-no-files-found: ignore
 
@@ -304,6 +396,16 @@ jobs:
             fi
             sleep 2
           done
+      - name: Check iOS Simulator environment
+        run: |
+          uv run --no-sync python scripts/check_ios_environment.py \
+            --profile simulator \
+            --device-name "$QA_IOS_SIM_CURRENT_DEVICE" \
+            --platform-version "$QA_IOS_SIM_CURRENT_VERSION" \
+            --udid "$QA_IOS_SIM_CURRENT_UDID" \
+            --server-url http://127.0.0.1:4723 \
+            --json \
+            --output artifacts/ios-environment.json
       - name: Run iOS Simulator smoke
         run: |
           export QA_IOS_UDID="$QA_IOS_SIM_CURRENT_UDID"
@@ -382,7 +484,6 @@ jobs:
 
   performance:
     name: Performance smoke and trend input
-    if: ${{ github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -423,8 +524,10 @@ jobs:
     needs:
       - quality
       - ai-eval
+      - defect-metrics
       - sut
       - android
+      - mysql
       - ios-simulator
       - ios-cloud
       - performance
@@ -447,8 +550,10 @@ jobs:
         env:
           QUALITY_RESULT: ${{ needs.quality.result }}
           AI_EVAL_RESULT: ${{ needs.ai-eval.result }}
+          DEFECT_RESULT: ${{ needs.defect-metrics.result }}
           SUT_RESULT: ${{ needs.sut.result }}
           ANDROID_RESULT: ${{ needs.android.result }}
+          MYSQL_RESULT: ${{ needs.mysql.result }}
           IOS_SIMULATOR_RESULT: ${{ needs.ios-simulator.result }}
           PERFORMANCE_RESULT: ${{ needs.performance.result }}
         run: |
@@ -456,8 +561,10 @@ jobs:
           for entry in \
             "quality:$QUALITY_RESULT" \
             "ai-eval:$AI_EVAL_RESULT" \
+            "defect-metrics:$DEFECT_RESULT" \
             "sut:$SUT_RESULT" \
             "android:$ANDROID_RESULT" \
+            "mysql:$MYSQL_RESULT" \
             "ios-simulator:$IOS_SIMULATOR_RESULT" \
             "performance:$PERFORMANCE_RESULT"; do
             name="${entry%%:*}"
@@ -468,21 +575,22 @@ jobs:
                 > "artifacts/collected/required-jobs/${name}.json"
             fi
           done
-      - name: Run CI and performance monitoring agents
-        continue-on-error: true
-        run: |-
-          uv run --no-sync python -m ai.agents.artifact_monitor \
-            --artifacts-root artifacts/collected \
-            --run-id "${{ github.run_id }}" \
-            --commit "${{ github.sha }}" \
-            --output artifacts/collected/agent-monitor.json \
-            --fail-on-incomplete
       - uses: actions/cache/restore@v4
         with:
           path: artifacts/quality-history
           key: quality-trends-v1-${{ github.run_id }}
           restore-keys: |
             quality-trends-v1-
+      - name: Run CI, iOS, flaky, and performance monitoring agents
+        continue-on-error: true
+        run: |-
+          uv run --no-sync python -m ai.agents.artifact_monitor \
+            --artifacts-root artifacts/collected \
+            --history artifacts/quality-history/history.json \
+            --run-id "${{ github.run_id }}" \
+            --commit "${{ github.sha }}" \
+            --output artifacts/collected/agent-monitor.json \
+            --fail-on-incomplete
       - name: Build trends
         run: |
           uv run --no-sync python scripts/build_quality_trends.py \

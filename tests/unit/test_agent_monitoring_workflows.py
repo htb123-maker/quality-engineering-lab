@@ -38,9 +38,10 @@ def test_quality_pipeline_runs_monitor_and_requires_full_evidence() -> None:
     monitor = _step(
         workflow,
         "trends",
-        "Run CI and performance monitoring agents",
+        "Run CI, iOS, flaky, and performance monitoring agents",
     )
     assert "ai.agents.artifact_monitor" in monitor["run"]
+    assert "--history artifacts/quality-history/history.json" in monitor["run"]
     assert "--fail-on-incomplete" in monitor["run"]
 
     trends = _step(workflow, "trends", "Build trends")
@@ -75,6 +76,77 @@ def test_quality_pipeline_reuses_prebuilt_wda_derived_data() -> None:
         'printf \'QA_IOS_DERIVED_DATA_PATH=%s\\n\' "$wda_derived_data" '
         '>> "$GITHUB_ENV"'
     ) in run
+
+
+def test_quality_pipeline_runs_required_mysql_compatibility_tests() -> None:
+    workflow = _workflow(PIPELINE_PATH)
+
+    job = workflow["jobs"]["mysql"]
+    assert job["timeout-minutes"] == 15
+    steps = {step.get("name"): step for step in job["steps"]}
+    assert "Start MySQL compatibility database" in steps
+    assert "Stop MySQL compatibility database" in steps
+
+    tests = steps["Run MySQL compatibility tests"]
+    assert tests["env"]["QA_REQUIRE_MYSQL"] == "1"
+    assert "tests/integration/test_mysql_compatibility.py" in tests["run"]
+    assert "--junitxml=artifacts/mysql-junit.xml" in tests["run"]
+    assert "mysql" in workflow["jobs"]["trends"]["needs"]
+
+
+def test_quality_pipeline_runs_read_only_defect_metrics() -> None:
+    workflow = _workflow(PIPELINE_PATH)
+
+    assert workflow["permissions"]["issues"] == "read"
+    step = _step(workflow, "defect-metrics", "Build read-only defect metrics")
+    assert "scripts/build_defect_metrics.py" in step["run"]
+    assert "--fail-on-incomplete" in step["run"]
+    assert "defect-metrics" in workflow["jobs"]["trends"]["needs"]
+
+
+def test_performance_smoke_is_available_on_pull_requests() -> None:
+    workflow = _workflow(PIPELINE_PATH)
+
+    assert "if" not in workflow["jobs"]["performance"]
+    assert "performance" in workflow["jobs"]["trends"]["needs"]
+
+
+def test_quality_pipeline_records_ios_environment_evidence() -> None:
+    workflow = _workflow(PIPELINE_PATH)
+
+    step = _step(
+        workflow,
+        "ios-simulator",
+        "Check iOS Simulator environment",
+    )
+    assert "scripts/check_ios_environment.py" in step["run"]
+    assert "--output artifacts/ios-environment.json" in step["run"]
+
+
+def test_weekly_maintenance_runs_from_schedule_or_dispatch() -> None:
+    workflow = _workflow(PIPELINE_PATH)
+
+    triggers = workflow.get("on")
+    if triggers is None:
+        triggers = next(
+            value
+            for value in workflow.values()
+            if isinstance(value, dict) and "schedule" in value
+        )
+    assert isinstance(triggers, dict)
+    assert {"cron": "0 19 * * 0"} in triggers["schedule"]
+
+    job = workflow["jobs"]["weekly-maintenance"]
+    assert "workflow_dispatch" in job["if"]
+    assert "schedule" in job["if"]
+    scan = _step(workflow, "weekly-maintenance", "Scan weekly evidence")
+    assert "ai.agents.weekly_maintenance" in scan["run"]
+    upload = next(
+        step
+        for step in job["steps"]
+        if step.get("uses") == "actions/upload-artifact@v4"
+    )
+    assert "artifacts/weekly-maintenance/" in upload["with"]["path"]
 
 
 def test_ios_cloud_upload_403_becomes_blocked_evidence() -> None:

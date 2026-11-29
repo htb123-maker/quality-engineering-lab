@@ -67,10 +67,6 @@ maintenance monitors. All five require evidence and share these boundaries:
 - no merge or release authority;
 - structured proposed actions with human approval required.
 
-The registry is declarative because no monitor needs autonomous execution to
-produce a reviewable finding. Scheduling and event triggers remain in CI or a
-manual runner.
-
 The Week34 runtime bridge reads only collected machine-readable artifacts:
 
 ```text
@@ -83,10 +79,27 @@ quality/sut/api/android/ios JUnit
 -> trend required-check validation
 ```
 
-Only `ci-monitor` and `performance-monitor` are blocking runtime agents in this
-step. The other three remain bounded follow-ups. Missing required artifacts are
-represented as `NOT RUN` checks; a required job's green status alone is not
-accepted as evidence.
+Week35 adds:
+
+```text
+individual JUnit test cases + prior quality history
+-> flaky-monitor
+
+ios-environment.json
+-> ios-environment-monitor
+
+weekly reports + trend history
+-> weekly-maintenance
+```
+
+`ci-monitor`, `performance-monitor`, `ios-environment-monitor`, and
+`flaky-monitor` are runtime agents in the quality pipeline. The first flaky run
+has no cross-run comparison and therefore returns `INSUFFICIENT_EVIDENCE` rather
+than inventing a flaky rate. The weekly maintenance agent runs from the unified
+pipeline's scheduled/manual trigger and produces advisory findings.
+
+Missing required artifacts are represented as `NOT RUN` checks; a required job's
+green status alone is not accepted as evidence.
 
 ## 5. Status Semantics
 

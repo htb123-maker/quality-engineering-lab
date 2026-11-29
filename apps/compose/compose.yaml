@@ -102,6 +102,33 @@ services:
       start_period: 5s
     restart: unless-stopped
 
+  mysql:
+    image: mysql:8.4
+    profiles:
+      - mysql
+    environment:
+      MYSQL_DATABASE: ${QA_MYSQL_DATABASE:-qa_compat}
+      MYSQL_USER: ${QA_MYSQL_USER:-qa}
+      MYSQL_PASSWORD: ${QA_MYSQL_PASSWORD:-qa-compat-password}
+      MYSQL_ROOT_PASSWORD: ${QA_MYSQL_ROOT_PASSWORD:-qa-compat-root-password}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    ports:
+      - "${QA_MYSQL_PORT:-13306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
   toxiproxy:
     image: ghcr.io/shopify/toxiproxy:2.9.0
     profiles:
@@ -208,6 +235,7 @@ services:
     restart: unless-stopped
 
 volumes:
+  mysql-data:
   postgres-data:
   redis-data:
   prometheus-data:

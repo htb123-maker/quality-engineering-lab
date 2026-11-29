@@ -2,10 +2,11 @@
 
 > 本页由 `scripts/build_doc_index.py` 自动生成，请勿手工编辑。
 
-最新进度：[WEEK-34 - Agent 监控运行时加固 / Agent Monitoring Runtime Hardening](weekly/WEEK-34.md)
+最新进度：[WEEK-35 - MySQL、缺陷统计与 Agent Runtime 收口 / Quality Closure](weekly/WEEK-35.md)
 
 ## 周报 / Weekly Reports
 
+- [WEEK-35 - MySQL、缺陷统计与 Agent Runtime 收口 / Quality Closure](weekly/WEEK-35.md)
 - [WEEK-34 - Agent 监控运行时加固 / Agent Monitoring Runtime Hardening](weekly/WEEK-34.md)
 - [WEEK-33 - SUT 商业闭环与真实业务事实](weekly/WEEK-33.md)
 - [WEEK-32 - 综合验收、Agent Eval 与面试证据包](weekly/WEEK-32.md)
@@ -37,6 +38,9 @@
 - [WEEK-06 - OpenAPI、Pydantic 与兼容性契约](weekly/WEEK-06.md)
 - [WEEK-05 - OAuth2/OIDC 与并发刷新认证 SDK](weekly/WEEK-05.md)
 - [WEEK-04 - 共享 HTTP Client v1 / Shared HTTP Client v1](weekly/WEEK-04.md)
+- [WEEK-03 - 双平台 Session、Smoke 与 CI 骨架 / Dual-Platform Mobile Baseline](weekly/WEEK-03.md)
+- [WEEK-02 - 本地 SUT、PostgreSQL 与 Redis / Local SUT and Data Services](weekly/WEEK-02.md)
+- [WEEK-01 - 工程基线与测试执行骨架 / Engineering Baseline](weekly/WEEK-01.md)
 
 ## 日报 / Daily Reports
 

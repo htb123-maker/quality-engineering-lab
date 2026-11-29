@@ -14,6 +14,7 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "pydantic>=2.10",
     "pydantic-settings>=2.7",
+    "pymysql>=1.1,<2",
     "pyyaml>=6",
     "redis>=5",
     "selenium>=4.49,<5",
@@ -42,6 +43,7 @@ markers = [
     "fault_injection: tests that require the optional Toxiproxy service",
     "integration: tests requiring the local Docker Compose SUT",
     "ios: iOS Appium tests requiring macOS, Xcode, and an iOS simulator or device",
+    "mysql: MySQL compatibility tests requiring the optional MySQL profile",
     "recovery: fault-injection tests that prove bounded recovery",
     "unit: fast isolated unit tests",
     "smoke: minimal environment and integration smoke tests",
@@ -74,7 +76,7 @@ module = ["qa_core.*"]
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["appium.*", "selenium.*"]
+module = ["appium.*", "pymysql.*", "selenium.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
