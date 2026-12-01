@@ -313,7 +313,7 @@ def discover_allure_test_cases(
             continue
         details = payload.get("statusDetails")
         signature = None
-        if isinstance(details, dict):
+        if outcome == "FAILED" and isinstance(details, dict):
             raw_signature = details.get("message") or details.get("trace")
             if isinstance(raw_signature, str) and raw_signature.strip():
                 signature = " ".join(raw_signature.split())[:500]

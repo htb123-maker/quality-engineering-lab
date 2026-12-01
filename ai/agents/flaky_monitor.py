@@ -51,6 +51,11 @@ def build_flaky_finding(
         for outcomes in observations.values()
     )
     observed_count = max(observed_count, len(rerun_by_node))
+    clusters = _failure_clusters(
+        current_cases,
+        history,
+        current_reruns=current_reruns,
+    )
     if (not history.points and not rerun_events) or observed_count == 0:
         return {
             "id": "flaky-monitor",
@@ -68,17 +73,13 @@ def build_flaky_finding(
                 "observed_tests": observed_count,
                 "flaky_rate": None,
                 "threshold": threshold,
-                "rerun_events": 0,
+                "rerun_events": len(rerun_events),
+                "failure_clusters": clusters,
             },
         }
 
     flaky_rate = len(comparable) / observed_count
     candidates = sorted(comparable)
-    clusters = _failure_clusters(
-        current_cases,
-        history,
-        current_reruns=current_reruns,
-    )
     outcome = "FAILED" if flaky_rate >= threshold else "PASS"
     actions = (
         [
@@ -156,11 +157,11 @@ def _failure_clusters(
 ) -> list[dict[str, Any]]:
     signatures: dict[str, set[str]] = defaultdict(set)
     for case in current_cases:
-        if case.failure_signature:
+        if case.outcome == "FAILED" and case.failure_signature:
             signatures[case.failure_signature].add(case.node_id)
     for point in history.points:
         for case in point.test_cases:
-            if case.failure_signature:
+            if case.outcome == "FAILED" and case.failure_signature:
                 signatures[case.failure_signature].add(case.node_id)
     for event in (*current_reruns, *(e for p in history.points for e in p.rerun_events)):
         signatures[event.failure_signature].add(event.node_id)

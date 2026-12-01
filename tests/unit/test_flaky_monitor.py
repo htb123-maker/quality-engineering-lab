@@ -135,3 +135,26 @@ def test_failure_signature_clusters_multiple_tests() -> None:
         "tests.example::test_b",
     ]
     assert cluster["cluster_id"].startswith("CLS-")
+
+
+def test_skipped_signature_does_not_create_failure_cluster() -> None:
+    previous = build_trend_point(
+        run_id="1",
+        commit="a",
+        checks=(),
+        test_cases=(
+            _case(
+                "tests.example::test_skipped",
+                "SKIPPED",
+                history_id="history-skipped",
+                signature="environment unavailable",
+            ),
+        ),
+    )
+
+    finding = build_flaky_finding(
+        (),
+        TrendHistory(points=(previous,)),
+    )
+
+    assert finding["details"]["failure_clusters"] == []

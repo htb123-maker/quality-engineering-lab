@@ -158,6 +158,30 @@ def test_discover_test_cases_merges_allure_metadata_and_reruns(
     assert events[0].rerun_index == 1
 
 
+def test_skipped_allure_details_are_not_failure_signatures(
+    tmp_path: Path,
+) -> None:
+    allure = tmp_path / "skipped-result.json"
+    allure.write_text(
+        """
+{
+  "name": "test_skipped",
+  "fullName": "tests.example#test_skipped",
+  "status": "skipped",
+  "historyId": "history-skipped",
+  "statusDetails": {"message": "environment is unavailable"},
+  "labels": []
+}
+""",
+        encoding="utf-8",
+    )
+
+    cases = discover_test_cases(tmp_path)
+
+    assert cases[0].outcome == "SKIPPED"
+    assert cases[0].failure_signature is None
+
+
 def test_append_history_replaces_same_run_and_is_bounded() -> None:
     first = build_trend_point(run_id="1", commit="a", checks=())
     second = build_trend_point(run_id="2", commit="b", checks=())
