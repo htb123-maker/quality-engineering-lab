@@ -33,7 +33,7 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-addopts = "-ra --strict-markers -p qa_core.plugins.defect_drafts"
+addopts = "-ra --strict-markers -p qa_core.plugins.defect_drafts -p qa_core.plugins.rerun_evidence"
 testpaths = ["tests"]
 pythonpath = ["packages", "src"]
 markers = [

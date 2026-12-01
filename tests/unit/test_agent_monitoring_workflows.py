@@ -54,6 +54,12 @@ def test_quality_pipeline_runs_monitor_and_requires_full_evidence() -> None:
         if step.get("uses") == "actions/upload-artifact@v4"
     )
     assert "artifacts/collected/agent-monitor.json" in upload["with"]["path"]
+    quality_upload = next(
+        step
+        for step in workflow["jobs"]["quality"]["steps"]
+        if step.get("name") == "Upload quality evidence"
+    )
+    assert "artifacts/reruns/" in quality_upload["with"]["path"]
 
 
 def test_quality_pipeline_collects_github_actions_runtime_evidence() -> None:

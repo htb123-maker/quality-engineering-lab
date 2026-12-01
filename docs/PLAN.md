@@ -1673,3 +1673,34 @@ agents、`requires_human_approval` 和最终 outcome；缺证据返回
 2. 更新 Week36 周报和文档索引。
 3. 运行 Unit、Ruff、Mypy 和统一 PR CI。
 4. LLM 调用仍不进入本轮，避免 token、成本和幻觉指标失真。
+
+## 22. Week37 Flaky 证据与失败聚类执行计划
+
+状态：PASS；local and PR CI verified in Run `46680472572`<br>
+日期：2026-11-29<br>
+目标：把 `flaky-monitor` 从单一 JUnit 历史比较扩展到 JUnit + Allure +
+pytest rerun evidence，并输出失败签名聚类。
+
+### P1-A Allure 证据
+
+1. 解析 Allure `*-result.json`。
+2. 使用 `fullName` 生成 canonical node id，并保留 `historyId`。
+3. 与 JUnit 同名 case 合并；失败状态优先保留。
+4. 缺少 Allure 时仍可使用 JUnit，但不能声称拥有 Allure 证据。
+
+### P1-B Rerun 证据
+
+1. 新增 pytest rerun evidence plugin。
+2. 仅记录 `outcome=rerun` 的中间 attempt。
+3. 按 job 隔离 JSONL 路径，并上传到 CI artifact。
+4. 当前 rerun 可在没有历史点时直接形成 flaky candidate。
+
+### P1-C 失败聚类
+
+1. 规范化 failure signature。
+2. 生成稳定 SHA-256 cluster ID。
+3. 保留 node ids、候选来源、historyId 和 rerun attempts。
+4. 聚类只作为诊断证据，不自动隔离或创建缺陷。
+
+验收：真实 Allure artifacts 可解析；真实 pytest rerun 生成 candidate；
+统一 PR CI 通过。
