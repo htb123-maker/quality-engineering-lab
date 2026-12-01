@@ -1,10 +1,13 @@
 # WEEK-37 - Flaky 证据与失败聚类 / Flaky Evidence and Clustering
 
 - 计划 / Plan: Week37，JUnit + Allure + pytest rerun + failure clustering
-- 日期 / Date: 2026-11-29
+- 日期 / Date: 2026-11-29 to 2026-12-02
 - 分支 / Branch: `study/week-37-flaky-evidence-depth`
 - 基线提交 / Base Commit: `9733204`
-- 状态 / Status: **实施中 / IN PROGRESS - LOCAL VERIFIED, CI NOT RUN**
+- 验证提交 / Verified Commit: `c4e56ff`
+- 实际完成日期 / Completed: 2026-12-02
+- PR: [#26](https://github.com/htb123-maker/quality-engineering-lab/pull/26)
+- 状态 / Status: **通过 / PASS - LOCAL AND PR CI VERIFIED**
 
 ## 计划目标 / Plan Goal
 
@@ -50,20 +53,24 @@ JUnit per-test outcomes
 | Real rerun probe | PASS | `1 passed, 1 rerun` |
 | Rerun evidence | PASS | 1 JSONL attempt + failure signature |
 | Flaky candidate | PASS | 1 candidate，cluster `CLS-...` |
-| Full unit regression | PASS | `437 passed in 9.62s` |
+| Full unit regression | PASS | `437 passed` |
 | Ruff | PASS | `All checks passed!` |
 | Mypy | PASS | no issues in 255 source files |
-| Unified PR CI | NOT RUN | pending |
+| Allure final CI cases | PASS | 40 Allure-only + 594 merged |
+| Merged history IDs | PASS | 634 history identifiers |
+| Flaky final CI | PASS | 820 observed tests，0 candidates |
+| Unified PR CI | PASS | Run `46680472572` 全部 required jobs 与 Trend |
 
 ## 未验证项 / Unverified Items
 
 - 主测试套件当前没有长期随机 flaky case；真实 rerun 由隔离 probe 验证。
 - Allure parsed evidence 目前只用于 case/history 元数据，不读取附件图片。
 - failure cluster 是签名聚类，不等于已确认的同一根因。
+- 历史 artifact 中仍保留一个真实 BrowserStack quota failure cluster；
+  它不是当前 flaky candidate。
 - LLM 分析、token、成本和模型延迟仍不适用。
 
 ## 下一步 / Next
 
-1. 推送 Week37 并运行统一 PR CI。
-2. 更新最终 Run 和状态。
-3. 后续再决定是否进入受控 LLM 分析层。
+1. 人工评审 PR #26。
+2. 后续再决定是否进入受控 LLM 分析层。
