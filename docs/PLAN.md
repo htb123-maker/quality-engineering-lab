@@ -1704,3 +1704,54 @@ pytest rerun evidence，并输出失败签名聚类。
 
 验收：真实 Allure artifacts 可解析；真实 pytest rerun 生成 candidate；
 统一 PR CI 通过。
+
+## 23. Week38 受控 LLM 证据分析执行计划
+
+状态：PASS；Codex CLI 真实只读 provider 完成 10 条历史证据评测，准确率 1.0，
+审查门通过。OpenAI Responses 与 Gemini adapter 已实现，但本机 API 运行分别
+为 `NOT RUN` 和 `BLOCKED`<br>
+日期：2026-12-03 to 2026-12-08<br>
+目标：在 Week 37 的确定性 flaky 与失败聚类证据之上增加受控 LLM 解释层，
+不改变测试结论，不扩大 Agent 权限。
+
+### P1-A 证据包与严格输出
+
+1. 从 `agent-monitor.json` 生成最多 24 个稳定 evidence ID。
+2. 脱敏 token、password、secret、access key 等值并限制文本长度。
+3. 使用 Pydantic 严格校验 summary、layer、severity、confidence、citations
+   和 proposed actions。
+4. 模型输出不得包含 final outcome，不能覆盖确定性结论。
+
+### P1-B Provider 适配
+
+1. 提供 OpenAI Responses strict JSON Schema adapter。
+2. 提供 Gemini generateContent adapter，并支持 API 失败降级。
+3. 提供显式 Codex CLI adapter：临时空目录、只读 sandbox、stdin prompt。
+4. 不在 run record 中序列化 API Key，并脱敏 provider 错误文本。
+5. 不自动重试，避免隐藏的重复调用成本。
+
+### P1-C 失败降级与运行记录
+
+1. 缺少 provider 时输出 `BLOCKED`。
+2. 网络、格式或 citation 校验失败时输出 `FAILED`。
+3. 证据包为空时输出 `INSUFFICIENT_EVIDENCE`，不得调用 provider。
+4. 始终保留 `deterministic_status` 和 `final_outcome`。
+5. 记录 Token、请求 ID、Prompt hash、延迟、成本和人工审查字段。
+
+### P2-A 批量评测
+
+1. 每个任务绑定一份真实 `agent-monitor.json` 和预期 layer/severity/citations。
+2. 校验 final outcome、准确性、required evidence、false pass 和 provider 失败。
+3. 汇总 Token、P95 延迟和可选、显式的价格表成本。
+4. 人工审查绑定 LF 规范化任务集 hash，并支持过期和逐任务覆盖检查。
+5. 默认强制至少 10 条任务，防止单条契约 fixture 被误当成完整模型评测。
+
+验收：provider 缺失时评测必须失败；10 条真实历史 failure 证据通过 Codex CLI
+产生 accuracy 1.0、Token、P95 延迟和审查结果。
+
+### P2-B 验收
+
+1. 真实 Codex CLI provider 执行 10 条任务并记录 Token/延迟。
+2. 未知 citation、provider 缺失和 provider-required 非零退出均有验证。
+3. CI Unit、Ruff、Mypy 和文档索引通过。
+4. OpenAI/Gemini API 的 `NOT RUN/BLOCKED` 保持原状态，不覆盖 Codex CLI 证据。

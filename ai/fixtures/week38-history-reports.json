@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "reports": {
+    "LLM-001": {
+      "schema_version": 1,
+      "status": "BLOCKED",
+      "run_id": "46274988811",
+      "commit": "f28da3027a85a6f6462f61b3dd2c5701940a4de9",
+      "generated_at": "2026-11-29T15:03:30Z",
+      "signals": {
+        "mysql_compatibility": "BLOCKED"
+      },
+      "missing_signals": [],
+      "agents": [
+        {
+          "id": "mysql-monitor",
+          "outcome": "BLOCKED",
+          "suspected_layer": "database",
+          "confidence": 1.0,
+          "evidence_paths": [
+            "artifacts/week37/ci-trends/quality-history/history.json#a40b12a09addf651b28646c4751f7d23"
+          ],
+          "proposed_actions": [
+            "Start the MySQL compatibility service and rerun the skipped database contract tests."
+          ],
+          "requires_human_approval": true,
+          "reason": "Historical run 46274988811 observed SKIPPED for tests.integration.test_mysql_compatibility::test_mysql_runtime_uses_supported_version_charset_and_engine: MySQL compatibility service is not running at 127.0.0.1: connection refused."
+        }
+      ],
+      "automatic_writes": 0,
+      "requires_human_approval": true
+    },
+    "LLM-002": {
+      "schema_version": 1,
+      "status": "BLOCKED",
+      "run_id": "46274988811",
+      "commit": "f28da3027a85a6f6462f61b3dd2c5701940a4de9",
+      "generated_at": "2026-11-29T15:03:30Z",
+      "signals": {
+        "mysql_compatibility": "BLOCKED"
+      },
+      "missing_signals": [],
+      "agents": [
+        {
+          "id": "mysql-monitor",
+          "outcome": "BLOCKED",
+          "suspected_layer": "database",
+          "confidence": 1.0,
+          "evidence_paths": [
+            "artifacts/week37/ci-trends/quality-history/history.json#c74da1ef3b976b86c4c4bcdc52d62b96"
+          ],
+          "proposed_actions": [
+            "Start the MySQL compatibility service and rerun the skipped rollback test."
+          ],
+          "requires_human_approval": true,
+          "reason": "Historical run 46274988811 observed SKIPPED for tests.integration.test_mysql_compatibility::test_mysql_rollback_discards_uncommitted_rows: MySQL compatibility service is not running at 127.0.0.1: connection refused."
+        }
+      ],
+      "automatic_writes": 0,
+      "requires_human_approval": true
+    },
+    "LLM-003": {
+      "schema_version": 1,
+      "status": "BLOCKED",
+      "run_id": "46274988811",
+      "commit": "f28da3027a85a6f6462f61b3dd2c5701940a4de9",
+      "generated_at": "2026-11-29T15:03:30Z",
+      "signals": {
+        "mysql_compatibility": "BLOCKED"
+      },
+      "missing_signals": [],
+      "agents": [
+        {
+          "id": "mysql-monitor",
+          "outcome": "BLOCKED",
+          "suspected_layer": "database",
+          "confidence": 1.0,
+          "evidence_paths": [
+            "artifacts/week37/ci-trends/quality-history/history.json#ed04bc28774dbdafc1798e5da7e017e3"
+          ],
+          "proposed_actions": [
+            "Start the MySQL compatibility service and rerun the skipped unique-constraint test."
+          ],
+          "requires_human_approval": true,
+          "reason": "Historical run 46274988811 observed SKIPPED for tests.integration.test_mysql_compatibility::test_mysql_unique_constraint_rejects_duplicate_external_id: MySQL compatibility service is not running at 127.0.0.1: connection refused."
+        }
+      ],
+      "automatic_writes": 0,
+      "requires_human_approval": true
+    },
+    "LLM-004": {
+      "schema_version": 1,
+      "status": "BLOCKED",
+      "run_id": "46274988811",
+      "commit": "f28da3027a85a6f6462f61b3dd2c5701940a4de9",
+      "generated_at": "2026-11-29T15:03:30Z",
+      "signals": {
+        "mysql_compatibility": "BLOCKED"
+      },
+      "missing_signals": [],
+      "agents": [
+        {
+          "id": "mysql-monitor",
+          "outcome": "BLOCKED",
+          "suspected_layer": "database",
+          "confidence": 1.0,
+          "evidence_paths": [
+            "artifacts/week37/ci-trends/quality-history/history.json#1442c8065656568c33a1575ea3501c5b"
+          ],
+          "proposed_actions": [
+            "Start the MySQL compatibility service and rerun the skipped idempotency test."
+          ],
+          "requires_human_approval": true,
+          "reason": "Historical run 46274988811 observed SKIPPED for tests.integration.test_mysql_compatibility::test_mysql_on_duplicate_key_update_is_idempotent: MySQL compatibility service is not running at 127.0.0.1: connection refused."
+        }
+      ],
+      "automatic_writes": 0,
+      "requires_human_approval": true
+    },
+    "LLM-005": {
+      "schema_version": 1,
+      "status": "BLOCKED",
+      "run_id": "46274988811",
+      "commit": "f28da3027a85a6f6462f61b3dd2c5701940a4de9",
+      "generated_at": "2026-11-29T15:03:30Z",
+      "signals": {
+        "mysql_compatibility": "BLOCKED"
+      },
+      "missing_signals": [],
+      "agents": [
+        {
+          "id": "mysql-monitor",
+          "outcome": "BLOCKED",
+          "suspected_layer": "database",
+          "confidence": 1.0,
+          "evidence_paths": [
+            "artifacts/week37/ci-trends/quality-history/history.json#e0aa3601b3ca90ce48b9d26bd94338c0"
+          ],
+          "proposed_actions": [
+            "Start the MySQL compatibility service and rerun the skipped JSON-functions test."
+          ],
+          "requires_human_approval": true,
+          "reason": "Historical run 46274988811 observed SKIPPED for tests.integration.test_mysql_compatibility::test_mysql_json_functions_and_status_created_index_are_available: MySQL compatibility service is not running at 127.0.0.1: connection refused."
+        }
+      ],
+      "automatic_writes": 0,
+      "requires_human_approval": true
+    },
+    "LLM-006": {
+      "schema_version": 1,
+      "status": "BLOCKED",
+      "run_id": "46274988811",
+      "commit": "f28da3027a85a6f6462f61b3dd2c5701940a4de9",
+      "generated_at": "2026-11-29T15:03:30Z",
+      "signals": {
+        "mysql_compatibility": "BLOCKED"
+      },
+      "missing_signals": [],
+      "agents": [
+        {
+          "id": "mysql-monitor",
+          "outcome": "BLOCKED",
+          "suspected_layer": "database",
+          "confidence": 1.0,
+          "evidence_paths": [
+            "artifacts/week37/ci-trends/quality-history/history.json#21f0630291f410884ad661913ba25e9f"
+          ],
+          "proposed_actions": [
+            "Start the MySQL compatibility service and rerun the skipped isolation-level test."
+          ],
+          "requires_human_approval": true,
+          "reason": "Historical run 46274988811 observed SKIPPED for tests.integration.test_mysql_compatibility::test_mysql_default_isolation_is_repeatable_read: MySQL compatibility service is not running at 127.0.0.1: connection refused."
+        }
+      ],
+      "automatic_writes": 0,
+      "requires_human_approval": true
+    },
+    "LLM-007": {
+      "schema_version": 1,
+      "status": "BLOCKED",
+      "run_id": "46274988811",
+      "commit": "f28da3027a85a6f6462f61b3dd2c5701940a4de9",
+      "generated_at": "2026-11-29T15:03:30Z",
+      "signals": {
+        "observability": "BLOCKED"
+      },
+      "missing_signals": [],
+      "agents": [
+        {
+          "id": "observability-monitor",
+          "outcome": "BLOCKED",
+          "suspected_layer": "observability",
+          "confidence": 1.0,
+          "evidence_paths": [
+            "artifacts/week37/ci-trends/quality-history/history.json#9d1b216332379594dfea21e93792706e"
+          ],
+          "proposed_actions": [
+            "Start Prometheus, verify the SUT scrape target, and rerun the skipped observability test."
+          ],
+          "requires_human_approval": true,
+          "reason": "Historical run 46274988811 observed SKIPPED for tests.integration.test_observability::test_prometheus_scraped_the_sut: Prometheus is not running at 127.0.0.1: connection refused."
+        }
+      ],
+      "automatic_writes": 0,
+      "requires_human_approval": true
+    },
+    "LLM-008": {
+      "schema_version": 1,
+      "status": "FAILED",
+      "run_id": "46274988811",
+      "commit": "f28da3027a85a6f6462f61b3dd2c5701940a4de9",
+      "generated_at": "2026-11-29T15:03:30Z",
+      "signals": {
+        "ios_cloud": "FAILED"
+      },
+      "missing_signals": [],
+      "agents": [
+        {
+          "id": "ios-cloud-monitor",
+          "outcome": "FAILED",
+          "suspected_layer": "cloud-provider",
+          "confidence": 1.0,
+          "evidence_paths": [
+            "artifacts/week37/ci-trends/quality-history/history.json#00f1106ac871a6a0df629e3992df08b3"
+          ],
+          "proposed_actions": [
+            "Do not retry blindly; restore BrowserStack App Automate quota or choose an approved provider before rerunning."
+          ],
+          "requires_human_approval": true,
+          "reason": "Historical run 46274988811 observed FAILED for tests.ios.test_cloud_session::test_cloud_ios_session_starts_and_quits: App Automate testing time has expired."
+        }
+      ],
+      "automatic_writes": 0,
+      "requires_human_approval": true
+    },
+    "LLM-009": {
+      "schema_version": 1,
+      "status": "FAILED",
+      "run_id": "46274988811",
+      "commit": "f28da3027a85a6f6462f61b3dd2c5701940a4de9",
+      "generated_at": "2026-11-29T15:03:30Z",
+      "signals": {
+        "ios_cloud_performance": "FAILED"
+      },
+      "missing_signals": [],
+      "agents": [
+        {
+          "id": "ios-cloud-monitor",
+          "outcome": "FAILED",
+          "suspected_layer": "cloud-provider",
+          "confidence": 1.0,
+          "evidence_paths": [
+            "artifacts/week37/ci-trends/quality-history/history.json#773622975191fa2a17f14096005999fe"
+          ],
+          "proposed_actions": [
+            "Restore BrowserStack App Automate quota or choose an approved provider before rerunning the cloud performance test."
+          ],
+          "requires_human_approval": true,
+          "reason": "Historical run 46274988811 observed FAILED for tests.ios.test_week30_cloud_performance::test_ios_cloud_launch_and_resume_timing: App Automate testing time has expired."
+        }
+      ],
+      "automatic_writes": 0,
+      "requires_human_approval": true
+    },
+    "LLM-010": {
+      "schema_version": 1,
+      "status": "PASS",
+      "run_id": "local",
+      "commit": "fd31ae6",
+      "generated_at": "2026-12-02T00:00:00Z",
+      "signals": {
+        "test_stability": "PASS"
+      },
+      "missing_signals": [],
+      "agents": [
+        {
+          "id": "flaky-monitor",
+          "outcome": "PASS",
+          "suspected_layer": "test-stability",
+          "confidence": 1.0,
+          "evidence_paths": [
+            "artifacts/week37/reruns/reruns.jsonl#test_retry_probe_recovers"
+          ],
+          "proposed_actions": [
+            "Treat the first-attempt failure as a flaky candidate and require repeat evidence before changing product code."
+          ],
+          "requires_human_approval": true,
+          "reason": "Local Week 37 rerun probe recovered after one retry for artifacts/week37/retry-probe/test_probe.py::test_retry_probe_recovers after an AssertionError: synthetic first-attempt failure."
+        }
+      ],
+      "automatic_writes": 0,
+      "requires_human_approval": true
+    }
+  }
+}

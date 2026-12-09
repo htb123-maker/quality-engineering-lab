@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "status": "FAILED",
+  "run_id": "week38-contract-fixture",
+  "commit": "fixture",
+  "generated_at": 1795252800.0,
+  "signals": {
+    "performance": "FAILED",
+    "quality": "PASS"
+  },
+  "missing_signals": [],
+  "agents": [
+    {
+      "id": "performance-monitor",
+      "outcome": "FAILED",
+      "suspected_layer": "performance",
+      "confidence": 1.0,
+      "evidence_paths": [
+        "artifacts/performance/week38/run-01/result.json",
+        "artifacts/performance/week38/run-01/locust_failures.csv"
+      ],
+      "proposed_actions": [
+        "Review the failing request evidence and compare it with the SLO threshold."
+      ],
+      "requires_human_approval": true,
+      "reason": "SLO result is FAILED.",
+      "details": {
+        "slo_passed": false,
+        "status": "FAILED"
+      }
+    }
+  ],
+  "automatic_writes": 0,
+  "requires_human_approval": true
+}

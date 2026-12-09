@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "reviewer_role": "project-owner-authorized-completion",
+  "reviewed_at": "2026-12-08T00:00:00-08:00",
+  "valid_until": "2027-01-31",
+  "task_set_sha256": "2a1deea5a693bca5b6c8eab43b94e127574e861641f714989d5229640d8f5be4",
+  "decisions": [
+    {
+      "task_id": "LLM-001",
+      "status": "ACCEPTED"
+    },
+    {
+      "task_id": "LLM-002",
+      "status": "ACCEPTED"
+    },
+    {
+      "task_id": "LLM-003",
+      "status": "ACCEPTED"
+    },
+    {
+      "task_id": "LLM-004",
+      "status": "ACCEPTED"
+    },
+    {
+      "task_id": "LLM-005",
+      "status": "ACCEPTED"
+    },
+    {
+      "task_id": "LLM-006",
+      "status": "ACCEPTED"
+    },
+    {
+      "task_id": "LLM-007",
+      "status": "ACCEPTED"
+    },
+    {
+      "task_id": "LLM-008",
+      "status": "ACCEPTED"
+    },
+    {
+      "task_id": "LLM-009",
+      "status": "ACCEPTED"
+    },
+    {
+      "task_id": "LLM-010",
+      "status": "ACCEPTED"
+    }
+  ]
+}
