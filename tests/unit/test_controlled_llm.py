@@ -280,6 +280,34 @@ def test_gemini_provider_uses_json_schema_and_records_usage() -> None:
     assert captured["body"]["contents"][0]["role"] == "user"
 
 
+def test_gemini_provider_classifies_access_failure_as_blocked() -> None:
+    client = httpx.Client(
+        transport=httpx.MockTransport(
+            lambda _request: httpx.Response(
+                403,
+                json={"error": {"message": "project billing is required"}},
+            )
+        )
+    )
+    provider = GeminiProvider(
+        GeminiProviderConfig(
+            api_key="gemini-test-key-not-real",
+            model="gemini-test",
+            base_url="https://gemini.example.test/v1beta",
+        ),
+        client=client,
+    )
+
+    record = run_controlled_analysis(_report(), provider)
+    client.close()
+
+    assert record["status"] == "BLOCKED"
+    assert record["final_outcome"] == "FAILED"
+    assert record["failure_class"] == "provider"
+    assert "HTTP 403" in record["reason"]
+    assert "gemini-test-key-not-real" not in json.dumps(record)
+
+
 def test_gemini_provider_configuration_requires_key_and_model_together() -> None:
     assert GeminiProviderConfig.from_env({}) is None
     with pytest.raises(ProviderConfigurationError, match="configured together"):

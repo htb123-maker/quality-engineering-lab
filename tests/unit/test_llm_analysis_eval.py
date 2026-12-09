@@ -5,12 +5,19 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+import pytest
+from pydantic import ValidationError
+
 from ai.agents.controlled_llm import (
     AnalysisRequest,
     ProviderResult,
     TokenUsage,
 )
-from ai.evals.run_llm_analysis_eval import canonical_sha256, evaluate_llm_tasks
+from ai.evals.run_llm_analysis_eval import (
+    PricingTable,
+    canonical_sha256,
+    evaluate_llm_tasks,
+)
 
 PROJECT_ROOT = Path(__file__).parents[2]
 FIXTURE = PROJECT_ROOT / "ai" / "fixtures" / "week38-agent-monitor.json"
@@ -102,6 +109,97 @@ def test_eval_records_accuracy_tokens_and_cost(tmp_path: Path) -> None:
     assert result["total_tokens"] == 150
     assert result["total_cost_usd"] == 0.0002
     assert result["records"][0]["actual"]["final_outcome"] == "FAILED"
+
+
+def test_eval_v2_pricing_matches_provider_model_and_source(tmp_path: Path) -> None:
+    pricing = tmp_path / "pricing-v2.json"
+    pricing.write_text(
+        json.dumps(
+            {
+                "schema_version": 2,
+                "currency": "USD",
+                "source": "operator-approved-price-sheet",
+                "retrieved_at": "2026-12-09",
+                "models": {
+                    "static-eval:test-model": {
+                        "provider": "static-eval",
+                        "source": "operator-approved-price-sheet",
+                        "effective_date": "2026-12-01",
+                        "input_usd_per_million": 1.0,
+                        "output_usd_per_million": 2.0,
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    result = evaluate_llm_tasks(
+        _task_set(tmp_path),
+        StaticProvider(_payload()),
+        pricing_path=pricing,
+        minimum_tasks=1,
+    )
+
+    assert result["total_cost_usd"] == 0.0002
+    assert result["cost_status"] == "COMPLETE"
+    assert result["pricing_schema_version"] == 2
+    assert result["pricing_source"] == "operator-approved-price-sheet"
+    assert result["unpriced_models"] == []
+
+
+def test_eval_v2_pricing_does_not_guess_when_provider_is_unpriced(
+    tmp_path: Path,
+) -> None:
+    pricing = tmp_path / "pricing-v2.json"
+    pricing.write_text(
+        json.dumps(
+            {
+                "schema_version": 2,
+                "source": "operator-approved-price-sheet",
+                "retrieved_at": "2026-12-09",
+                "models": {
+                    "other-provider:test-model": {
+                        "provider": "other-provider",
+                        "source": "operator-approved-price-sheet",
+                        "effective_date": "2026-12-01",
+                        "input_usd_per_million": 1.0,
+                        "output_usd_per_million": 2.0,
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    result = evaluate_llm_tasks(
+        _task_set(tmp_path),
+        StaticProvider(_payload()),
+        pricing_path=pricing,
+        minimum_tasks=1,
+    )
+
+    assert result["total_cost_usd"] is None
+    assert result["cost_status"] == "INCOMPLETE"
+    assert result["unpriced_models"] == ["static-eval:test-model"]
+
+
+def test_v2_pricing_requires_versioned_source_metadata() -> None:
+    with pytest.raises(ValidationError, match="requires source and retrieved_at"):
+        PricingTable.model_validate(
+            {
+                "schema_version": 2,
+                "models": {
+                    "static-eval:test-model": {
+                        "provider": "static-eval",
+                        "source": "sheet",
+                        "effective_date": "2026-12-01",
+                        "input_usd_per_million": 1.0,
+                        "output_usd_per_million": 2.0,
+                    }
+                },
+            }
+        )
 
 
 def test_eval_without_provider_is_failed_but_preserves_outcome(tmp_path: Path) -> None:

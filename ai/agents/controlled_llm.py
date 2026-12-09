@@ -12,7 +12,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal, Protocol
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+
+from ai.agents.provider_contracts import ProviderRequestError
 
 AnalysisStatus = Literal["PASS", "FAILED", "BLOCKED", "INSUFFICIENT_EVIDENCE"]
 Severity = Literal["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"]
@@ -257,11 +259,32 @@ def run_controlled_analysis(
         provider_result = provider.analyze(request)
         analysis = AnalysisPayload.model_validate(provider_result.payload)
         _validate_citations(analysis, evidence_items)
+    except ProviderRequestError as exc:
+        base.update(
+            {
+                "status": "BLOCKED",
+                "reason": f"LLM provider unavailable: {type(exc).__name__}: {exc}",
+                "failure_class": "provider",
+                "latency_ms": round((time.perf_counter() - started) * 1000, 3),
+            }
+        )
+        return base
+    except (AnalysisValidationError, ValidationError) as exc:
+        base.update(
+            {
+                "status": "FAILED",
+                "reason": f"LLM analysis contract failed: {type(exc).__name__}: {exc}",
+                "failure_class": "contract",
+                "latency_ms": round((time.perf_counter() - started) * 1000, 3),
+            }
+        )
+        return base
     except Exception as exc:
         base.update(
             {
                 "status": "FAILED",
                 "reason": f"LLM analysis failed closed: {type(exc).__name__}: {exc}",
+                "failure_class": "unexpected",
                 "latency_ms": round((time.perf_counter() - started) * 1000, 3),
             }
         )
@@ -270,6 +293,7 @@ def run_controlled_analysis(
     base.update(
         {
             "status": "PASS",
+            "failure_class": "none",
             "reason": (
                 "LLM analysis is evidence-cited and cannot replace the "
                 "deterministic verdict."
@@ -312,6 +336,7 @@ def _base_record(
         "deterministic_status": report.status,
         "final_outcome": report.status,
         "status": "BLOCKED",
+        "failure_class": None,
         "reason": None,
         "provider": provider_name,
         "model": model_name,

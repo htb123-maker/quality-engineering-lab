@@ -2,10 +2,11 @@
 
 > 本页由 `scripts/build_doc_index.py` 自动生成，请勿手工编辑。
 
-最新进度：[WEEK-38 - 受控 LLM 证据分析 / Controlled LLM Evidence Analysis](weekly/WEEK-38.md)
+最新进度：[WEEK-39 - API Provider 验证与成本证据](weekly/WEEK-39.md)
 
 ## 周报 / Weekly Reports
 
+- [WEEK-39 - API Provider 验证与成本证据](weekly/WEEK-39.md)
 - [WEEK-38 - 受控 LLM 证据分析 / Controlled LLM Evidence Analysis](weekly/WEEK-38.md)
 - [WEEK-37 - Flaky 证据与失败聚类 / Flaky Evidence and Clustering](weekly/WEEK-37.md)
 - [WEEK-36 - Agent 证据深度加固 / Agent Evidence Depth](weekly/WEEK-36.md)

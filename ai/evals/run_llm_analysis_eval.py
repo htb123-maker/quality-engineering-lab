@@ -10,10 +10,11 @@ import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
@@ -61,8 +62,11 @@ class ModelPricing(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    input_usd_per_million: float = Field(ge=0)
-    output_usd_per_million: float = Field(ge=0)
+    provider: str | None = None
+    input_usd_per_million: Decimal = Field(ge=0)
+    output_usd_per_million: Decimal = Field(ge=0)
+    source: str | None = None
+    effective_date: date | None = None
 
 
 class PricingTable(BaseModel):
@@ -70,8 +74,24 @@ class PricingTable(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    schema_version: Literal[1]
+    schema_version: Literal[1, 2]
+    currency: Literal["USD"] = "USD"
+    source: str | None = None
+    retrieved_at: date | None = None
     models: dict[str, ModelPricing]
+
+    @model_validator(mode="after")
+    def validate_versioned_metadata(self) -> PricingTable:
+        if self.schema_version == 2:
+            if not self.source or self.retrieved_at is None:
+                raise ValueError("pricing schema 2 requires source and retrieved_at")
+            for key, price in self.models.items():
+                if not price.provider or not price.source or price.effective_date is None:
+                    raise ValueError(
+                        f"pricing schema 2 entry {key!r} requires provider, source, "
+                        "and effective_date"
+                    )
+        return self
 
 
 class HumanReviewDecision(BaseModel):
@@ -135,6 +155,7 @@ def evaluate_llm_tasks(
     output_tokens = 0
     total_cost = 0.0
     cost_complete = pricing is not None
+    unpriced_models: set[str] = set()
     for task in tasks:
         report_path, report = _load_monitor_report(tasks_path, task.report)
         record = run_controlled_analysis(report, provider)
@@ -148,9 +169,11 @@ def evaluate_llm_tasks(
         output_tokens += _integer(usage_payload.get("output_tokens"))
         latency = float(record.get("latency_ms", 0.0))
         latencies.append(latency)
-        cost = _record_cost(record, pricing)
+        cost, cost_key = _record_cost(record, pricing)
         if cost is None:
             cost_complete = False
+            if pricing is not None and cost_key is not None:
+                unpriced_models.add(cost_key)
         else:
             total_cost += cost
         checks = {
@@ -207,7 +230,17 @@ def evaluate_llm_tasks(
         "output_tokens": output_tokens,
         "total_tokens": input_tokens + output_tokens,
         "total_cost_usd": round(total_cost, 8) if cost_complete else None,
-        "cost_status": "COMPLETE" if cost_complete else "NOT_CONFIGURED",
+        "cost_status": (
+            "COMPLETE"
+            if cost_complete
+            else "INCOMPLETE"
+            if pricing is not None
+            else "NOT_CONFIGURED"
+        ),
+        "cost_currency": pricing.currency if pricing else None,
+        "pricing_schema_version": pricing.schema_version if pricing else None,
+        "pricing_source": pricing.source if pricing else None,
+        "unpriced_models": sorted(unpriced_models),
         "p95_latency_ms": round(_percentile(latencies, 95), 3),
         "human_review": {
             "status": review.status,
@@ -297,22 +330,37 @@ def _load_review(
 def _record_cost(
     record: Mapping[str, Any],
     pricing: PricingTable | None,
-) -> float | None:
+) -> tuple[float | None, str | None]:
     if pricing is None:
-        return None
+        return None, None
     model = record.get("model")
+    provider = record.get("provider")
     usage = record.get("token_usage")
     if not isinstance(model, str) or not isinstance(usage, dict):
-        return None
-    prices = pricing.models.get(model)
+        return None, None
+    providers = (provider,) if isinstance(provider, str) else ()
+    price_keys = [*(f"{item}:{model}" for item in providers), model]
+    prices = next(
+        (
+            pricing.models[key]
+            for key in price_keys
+            if key in pricing.models
+            and (
+                pricing.models[key].provider is None
+                or pricing.models[key].provider == provider
+            )
+        ),
+        None,
+    )
     if prices is None:
-        return None
+        return None, f"{provider or 'unknown'}:{model}"
     input_tokens = _integer(usage.get("input_tokens"))
     output_tokens = _integer(usage.get("output_tokens"))
-    return (
-        input_tokens * prices.input_usd_per_million
-        + output_tokens * prices.output_usd_per_million
-    ) / 1_000_000
+    cost = (
+        Decimal(input_tokens) * prices.input_usd_per_million
+        + Decimal(output_tokens) * prices.output_usd_per_million
+    ) / Decimal(1_000_000)
+    return float(cost.quantize(Decimal("0.00000001"))), f"{provider or 'unknown'}:{model}"
 
 
 def _integer(value: Any) -> int:

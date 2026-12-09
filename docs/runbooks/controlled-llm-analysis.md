@@ -140,16 +140,20 @@ cost remains `null`; prices are never guessed.
 The verified Week 38 run produced `10/10`, accuracy `1.0`, 156,574 total tokens,
 P95 latency 5,929.958 ms, and an approved review gate.
 
+The Week 39 Codex CLI run produced `11/11`, accuracy `1.0`, 173,393 total
+tokens, and P95 latency 6,087.997 ms. Human review is `NOT RUN` for the new task
+set, so no acceptance rate is claimed.
+
 ## 4. Failure Triage
 
 | Symptom | Meaning | Action |
 | --- | --- | --- |
 | `status=BLOCKED`, provider-not-configured | Key or model missing | Configure both or use `codex` |
+| `status=BLOCKED`, `failure_class=provider` + HTTP 401/403 | Credential, project permission, or billing issue | Fix account/project through an approved process |
+| `status=BLOCKED`, HTTP 429 | Quota or rate limit | Wait or adjust quota; do not fake a result |
+| `status=BLOCKED`, timeout/network | Provider unavailable | Preserve blocker; decide whether a later rerun is allowed |
 | `status=FAILED`, unknown-citation | Model cited outside evidence pack | Inspect prompt/model; do not accept output |
 | `status=FAILED`, schema error | JSON/schema contract violation | Keep deterministic verdict and rerun manually |
-| HTTP 401/403 | Credential or project permission issue | Rotate/fix secret through approved process |
-| HTTP 429 | Quota/rate limit | Wait or adjust quota; do not fake a result |
-| timeout | Provider latency exceeded | Preserve failure; decide whether to rerun |
 
 Never edit `final_outcome` to match the model and never mark a test passed because
 the analysis layer passed.
@@ -162,6 +166,8 @@ the analysis layer passed.
 - Gemini and Codex errors redact credential-like text.
 - Codex uses a temporary empty directory and read-only sandbox.
 - `cost_usd` remains `null` until a versioned pricing table is configured.
+- Pricing schema 2 matches `provider:model`, source, retrieved date, and model
+  effective date; a missing entry is incomplete, not zero-cost.
 - The request has no automatic retry in this runbook.
 - Provider response text is untrusted and is schema-validated before use.
 - Human review must cover every task exactly once and remain within `valid_until`.

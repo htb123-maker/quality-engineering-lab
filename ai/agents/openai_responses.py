@@ -18,6 +18,7 @@ from ai.agents.controlled_llm import (
     TokenUsage,
 )
 from ai.agents.provider_contracts import (
+    ProviderAccessError,
     ProviderConfigurationError,
     ProviderRequestError,
 )
@@ -91,6 +92,11 @@ class ResponsesProvider:
             )
             response.raise_for_status()
             payload = response.json()
+        except httpx.HTTPStatusError as exc:
+            message = _provider_error_detail(exc.response)
+            if exc.response.status_code in {401, 403, 429}:
+                raise ProviderAccessError(message) from exc
+            raise ProviderRequestError(message) from exc
         except (httpx.HTTPError, ValueError) as exc:
             raise ProviderRequestError(f"Responses API request failed: {exc}") from exc
         finally:
@@ -197,3 +203,19 @@ def _non_negative_int(value: Any) -> int:
 
 def _string_or_none(value: Any) -> str | None:
     return value if isinstance(value, str) and value else None
+
+
+def _provider_error_detail(response: httpx.Response) -> str:
+    status = response.status_code
+    try:
+        payload = response.json()
+    except ValueError:
+        payload = None
+    message = "provider access blocked"
+    if isinstance(payload, dict):
+        error = payload.get("error")
+        if isinstance(error, dict):
+            candidate = error.get("message")
+            if isinstance(candidate, str) and candidate.strip():
+                message = " ".join(candidate.split())[:500]
+    return f"Responses API HTTP {status}: {message}"

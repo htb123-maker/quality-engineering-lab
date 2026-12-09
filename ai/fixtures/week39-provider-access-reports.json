@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "reports": {
+    "LLM-011": {
+      "schema_version": 1,
+      "status": "BLOCKED",
+      "run_id": "week39-gemini-403",
+      "commit": "week39-api-validation",
+      "generated_at": "2026-12-09T14:40:45Z",
+      "signals": {
+        "provider-access": "BLOCKED"
+      },
+      "missing_signals": [],
+      "agents": [
+        {
+          "id": "provider-access-monitor",
+          "outcome": "BLOCKED",
+          "suspected_layer": "provider-access",
+          "confidence": 1.0,
+          "evidence_paths": [
+            "artifacts/ai/week39/gemini-minimal.json"
+          ],
+          "proposed_actions": [
+            "Fix provider project permissions or billing through the approved secret and account process."
+          ],
+          "requires_human_approval": true,
+          "reason": "Gemini returned HTTP 403 for the configured project and model.",
+          "details": {
+            "provider": "gemini-generate-content",
+            "http_status": 403,
+            "model": "gemini-2.5-flash"
+          }
+        }
+      ],
+      "automatic_writes": 0,
+      "requires_human_approval": true
+    }
+  }
+}

@@ -23,6 +23,17 @@ timeout, missing credential, malformed JSON, unknown citation, or unsupported
 action produces `BLOCKED` or `FAILED`; it never upgrades the deterministic
 verdict.
 
+Week 39 separates external availability from model-contract defects:
+
+- missing configuration, HTTP `401`, `403`, `429`, quota, rate limit, request
+  failure, timeout, or malformed provider response -> `BLOCKED`;
+- valid provider JSON that violates the strict schema or cites unknown evidence
+  -> `FAILED`;
+- accepted, cited analysis -> `PASS`.
+
+The record includes `failure_class=provider|contract|unexpected|none` so a
+billing or provider outage is not presented as a model hallucination.
+
 An evidence pack with no bounded evidence items returns
 `INSUFFICIENT_EVIDENCE` before any provider call.
 
@@ -141,8 +152,24 @@ The versioned task runner in `ai.evals.run_llm_analysis_eval` evaluates:
 - schema/provider failures;
 - aggregate accuracy, Token usage, P95 latency, and optional cost.
 
+### Versioned Pricing
+
+Pricing schema 2 binds each `provider:model` entry to an explicit provider,
+source, effective date, and per-million-token input/output price. A missing
+entry produces:
+
+```text
+cost_status=INCOMPLETE
+total_cost_usd=null
+unpriced_models=["provider:model"]
+```
+
+Zero is never used as a placeholder. Codex CLI subscription usage remains
+`NOT_CONFIGURED` unless a separately approved conversion table exists.
+
 The CLI defaults to `minimum_tasks=10`. The Week 38 task set contains 10 cases
 derived from historical MySQL, Prometheus, BrowserStack, and rerun evidence.
+Week 39 adds one real Gemini `403` provider-access case, for 11 total tasks.
 
 An optional human review JSON is bound to the canonical LF-normalized task-set
 hash. It records accepted/modified counts and expiry. A provider response alone

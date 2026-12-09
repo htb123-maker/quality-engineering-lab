@@ -1755,3 +1755,43 @@ pytest rerun evidence，并输出失败签名聚类。
 2. 未知 citation、provider 缺失和 provider-required 非零退出均有验证。
 3. CI Unit、Ruff、Mypy 和文档索引通过。
 4. OpenAI/Gemini API 的 `NOT RUN/BLOCKED` 保持原状态，不覆盖 Codex CLI 证据。
+
+## 24. Week39 API Provider 验证与成本证据执行计划
+
+状态：PARTIAL；Gemini 真实调用因项目 billing 返回 403，保持 BLOCKED；
+OpenAI 缺 key/model，保持 NOT RUN；成本 schema 与 11 条真实任务评测完成<br>
+日期：2026-12-09<br>
+目标：在不猜测价格、不替换 deterministic outcome 的前提下，验证 API
+Provider 的真实可访问性，建立 provider:model 级版本化成本表，并扩充真实
+Provider 阻断任务。
+
+### P1-A Provider 真实性验证
+
+1. 只用受控的最小证据调用一次 Gemini，不自动重试。
+2. 检查 OpenAI、Gemini key/model 是否存在，不输出 Secret。
+3. HTTP 401/403/429、配额、网络阻断记为 `BLOCKED`。
+4. Schema、citation 和未知证据引用记为 `FAILED`。
+5. 输出 `failure_class`，区分 provider 与 contract。
+
+验收：Gemini 真实 403 被记录为 `BLOCKED`，deterministic `FAILED` 不变；
+OpenAI 缺配置保持 `NOT RUN`。
+
+### P1-B 版本化成本证据
+
+1. 支持 pricing schema 2，要求 table source、retrieved_at 和 model
+   provider/source/effective_date。
+2. 只按 `provider:model` 精确匹配，不使用其他 Provider 的价格。
+3. 缺少价格时返回 `cost_status=INCOMPLETE`、`total_cost_usd=null` 和
+   `unpriced_models`。
+4. 不把订阅制 Codex CLI 猜成 API token 价格。
+
+验收：版本化价格、provider mismatch、缺失价格和真实 token/cost 计算均有回归测试。
+
+### P2 Golden Task 扩充
+
+1. 保留 Week 38 的 10 条历史 MySQL、Prometheus、BrowserStack 和 rerun 任务。
+2. 新增一条 Week 39 真实 Gemini 403 provider-access 任务。
+3. 使用真实只读 Codex CLI provider 运行 11 条任务。
+4. 新任务集没有逐条人工审查时保持 `NOT RUN`，不伪造采纳率。
+
+验收：11/11、accuracy 1.0、false pass 0，Token 和 P95 latency 有真实记录。
