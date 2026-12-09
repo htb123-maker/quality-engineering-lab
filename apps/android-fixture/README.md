@@ -10,6 +10,7 @@ test shell cannot request:
 - English, Chinese, and Arabic fixture text with RTL layout support;
 - a form with validation, reset, counter, and dialog state;
 - a custom deep link at `qaweek15://permission/...`;
+- a deterministic API health request with `ok`, `timeout`, and `error` UI states;
 - visible foreground and resume state for background recovery checks.
 
 The app has no external dependencies and no production credentials. It is a
@@ -32,3 +33,19 @@ For the two-AVD Week 16 matrix:
 
 Generated build output, the debug keystore, and the APK stay under the ignored
 `artifacts/android-fixture/` directory.
+
+The network button calls the test-only SUT health endpoint through port `18100`.
+For local fault injection, expose the device-local port back to the host and
+route it through Toxiproxy:
+
+```powershell
+adb -s emulator-5554 reverse tcp:18100 tcp:18100
+.\scripts\start_performance_sut.ps1 -FaultInjection
+.\scripts\verify_android_weak_network.ps1 `
+  -Serial emulator-5554 `
+  -Output artifacts\performance\week30\android\weak-network.json
+```
+
+The request uses a 1.2-second connect/read timeout. The verifier records a
+healthy request, a forced timeout through a 5-second Toxiproxy latency, and a
+successful recovery after the toxic is removed.

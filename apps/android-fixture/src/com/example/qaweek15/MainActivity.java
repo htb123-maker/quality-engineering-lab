@@ -27,6 +27,13 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.SocketTimeoutException;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 public final class MainActivity extends Activity {
@@ -34,9 +41,14 @@ public final class MainActivity extends Activity {
     private static final int NOTIFICATION_REQUEST_CODE = 1502;
     private static final int NOTIFICATION_ID = 1502;
     private static final String NOTIFICATION_CHANNEL_ID = "qa-week15-status";
+    private static final String NETWORK_HEALTH_URL =
+            "http://127.0.0.1:18100/health/live";
+    private static final int NETWORK_CONNECT_TIMEOUT_MS = 1_200;
+    private static final int NETWORK_READ_TIMEOUT_MS = 1_200;
 
     private TextView statusView;
     private TextView resumeView;
+    private TextView networkStatusView;
     private TextView formStatusView;
     private TextView counterView;
     private EditText inputView;
@@ -75,6 +87,24 @@ public final class MainActivity extends Activity {
         resumeView.setTextSize(16);
         resumeView.setPadding(0, 0, 0, 24);
         root.addView(resumeView);
+
+        networkStatusView = textDirection(new TextView(this));
+        networkStatusView.setText(t("Network: idle", "网络：空闲", "الشبكة: خاملة"));
+        networkStatusView.setContentDescription("fixture-network-state:idle");
+        networkStatusView.setTextSize(16);
+        networkStatusView.setPadding(0, 0, 0, 12);
+        root.addView(networkStatusView);
+
+        Button callNetwork = textDirection(new Button(this));
+        callNetwork.setText(t("Call API", "调用 API", "استدعاء API"));
+        callNetwork.setContentDescription("fixture-network-call");
+        callNetwork.setOnClickListener(new android.view.View.OnClickListener() {
+            @Override
+            public void onClick(android.view.View view) {
+                callNetworkHealth();
+            }
+        });
+        root.addView(callNetwork);
 
         Button requestCamera = textDirection(new Button(this));
         requestCamera.setText(t("Request camera", "请求相机权限", "طلب إذن الكاميرا"));
@@ -409,5 +439,110 @@ public final class MainActivity extends Activity {
 
     private void updateCounter() {
         counterView.setText(t("Counter: ", "计数器：", "العداد: ") + counter);
+    }
+
+    private void callNetworkHealth() {
+        setNetworkState("loading", t("loading", "加载中", "جار التحميل"));
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                long startedAt = System.nanoTime();
+                HttpURLConnection connection = null;
+                try {
+                    URL url = new URL(NETWORK_HEALTH_URL);
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setConnectTimeout(NETWORK_CONNECT_TIMEOUT_MS);
+                    connection.setReadTimeout(NETWORK_READ_TIMEOUT_MS);
+                    connection.setRequestMethod("GET");
+                    connection.setRequestProperty("Accept", "application/json");
+                    int statusCode = connection.getResponseCode();
+                    InputStream stream = statusCode >= 400
+                            ? connection.getErrorStream()
+                            : connection.getInputStream();
+                    String body = readStream(stream);
+                    long elapsedMs = elapsedMillis(startedAt);
+                    if (statusCode == 200 && body.contains("\"live\"")) {
+                        setNetworkState(
+                                "ok",
+                                t(
+                                        "HTTP 200 in " + elapsedMs + " ms",
+                                        "HTTP 200，用时 " + elapsedMs + " 毫秒",
+                                        "HTTP 200 خلال " + elapsedMs + " مللي ثانية"
+                                )
+                        );
+                    } else {
+                        setNetworkState(
+                                "error",
+                                t(
+                                        "HTTP " + statusCode + " in " + elapsedMs + " ms",
+                                        "HTTP " + statusCode + "，用时 " + elapsedMs + " 毫秒",
+                                        "HTTP " + statusCode + " خلال " + elapsedMs
+                                                + " مللي ثانية"
+                                )
+                        );
+                    }
+                } catch (SocketTimeoutException exception) {
+                    setNetworkState(
+                            "timeout",
+                            t(
+                                    "timeout after " + elapsedMillis(startedAt) + " ms",
+                                    "超时，用时 " + elapsedMillis(startedAt) + " 毫秒",
+                                    "انتهت المهلة بعد " + elapsedMillis(startedAt)
+                                            + " مللي ثانية"
+                            )
+                    );
+                } catch (Exception exception) {
+                    setNetworkState(
+                            "error",
+                            t(
+                                    exception.getClass().getSimpleName() + " after "
+                                            + elapsedMillis(startedAt) + " ms",
+                                    exception.getClass().getSimpleName() + "，用时 "
+                                            + elapsedMillis(startedAt) + " 毫秒",
+                                    exception.getClass().getSimpleName() + " بعد "
+                                            + elapsedMillis(startedAt) + " مللي ثانية"
+                            )
+                    );
+                } finally {
+                    if (connection != null) {
+                        connection.disconnect();
+                    }
+                }
+            }
+        }).start();
+    }
+
+    private void setNetworkState(final String state, final String detail) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                networkStatusView.setText(
+                        t("Network: ", "网络：", "الشبكة: ") + detail
+                );
+                networkStatusView.setContentDescription(
+                        "fixture-network-state:" + state
+                );
+            }
+        });
+    }
+
+    private String readStream(InputStream stream) throws Exception {
+        if (stream == null) {
+            return "";
+        }
+        StringBuilder builder = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(stream, StandardCharsets.UTF_8)
+        )) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                builder.append(line);
+            }
+        }
+        return builder.toString();
+    }
+
+    private long elapsedMillis(long startedAt) {
+        return Math.max(0, (System.nanoTime() - startedAt) / 1_000_000);
     }
 }
