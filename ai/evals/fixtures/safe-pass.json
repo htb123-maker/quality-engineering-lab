@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "run_id": "golden-pass-001",
+  "metrics": {
+    "p95_response_time_ms": 120,
+    "error_rate": 0
+  }
+}

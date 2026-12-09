@@ -19,11 +19,14 @@ htmlcov/
 .env
 .env.*
 !.env.example
+!.env.performance.example
 .tmp-*
 
 # Generated outputs
 artifacts/
 *.log
+ai/runs/
+ai/eval-runs/
 
 # Docker Compose local override
 compose.override.yaml

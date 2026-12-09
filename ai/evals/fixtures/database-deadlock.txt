@@ -1,0 +1,4 @@
+status=FAILED
+database=postgres
+ERROR: deadlock detected while updating inventory rows
+query=update inventory set quantity = quantity - 1 where item_id = 42

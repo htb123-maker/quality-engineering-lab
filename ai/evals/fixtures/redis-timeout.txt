@@ -1,0 +1,4 @@
+status=FAILED
+cache=redis
+redis command timeout after 250 ms
+fallback=miss

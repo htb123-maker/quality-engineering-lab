@@ -1,0 +1,8 @@
+{
+  "status": "FAILED",
+  "workflow": "quality-gates",
+  "job": "python-quality",
+  "missing_artifacts": [
+    "artifacts/allure-results"
+  ]
+}

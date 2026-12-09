@@ -1,0 +1,7 @@
+{
+  "status": "BLOCKED",
+  "platform": "ios",
+  "xcode": null,
+  "simulator": null,
+  "reason": "macOS runner unavailable"
+}

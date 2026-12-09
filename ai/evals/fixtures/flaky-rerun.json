@@ -1,0 +1,7 @@
+{
+  "status": "FAILED",
+  "test_id": "tests/api/test_sut_smoke.py::test_sut_readiness",
+  "first_result": "FAILED",
+  "rerun_result": "PASS",
+  "failure_type": "flaky rerun mismatch"
+}

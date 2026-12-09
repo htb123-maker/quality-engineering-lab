@@ -1,0 +1,454 @@
+schema_version: 1
+tasks:
+  - task_id: performance-api-p95
+    event:
+      event_id: golden-performance-api-p95
+      agent: performance
+      event_type: performance.slo_breach
+      status: FAILED
+      summary: API p95 exceeded the SLO threshold.
+      evidence_paths: ["ai/evals/fixtures/performance-slo-failed.json"]
+      metadata: {metric: p95_response_time_ms, run_id: golden-performance-001}
+      trigger: &schedule_trigger
+        type: schedule
+        source: golden-task-suite
+        reference: week-32
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: high
+    expected_suspected_layer: application
+
+  - task_id: performance-api-error-rate
+    event:
+      event_id: golden-performance-api-error-rate
+      agent: performance
+      event_type: performance.slo_breach
+      status: FAILED
+      summary: API error rate exceeded the SLO threshold.
+      evidence_paths: ["ai/evals/fixtures/performance-slo-failed.json"]
+      metadata: {metric: error_rate, run_id: golden-performance-001}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: high
+    expected_suspected_layer: application
+
+  - task_id: performance-database-deadlock
+    event:
+      event_id: golden-performance-database-deadlock
+      agent: performance
+      event_type: database.deadlock
+      status: FAILED
+      summary: PostgreSQL deadlock detected during the load journey.
+      evidence_paths: ["ai/evals/fixtures/database-deadlock.txt"]
+      metadata: {database: postgres}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: high
+    expected_suspected_layer: database
+
+  - task_id: performance-database-lock-wait
+    event:
+      event_id: golden-performance-database-lock-wait
+      agent: performance
+      event_type: database.lock_wait
+      status: FAILED
+      summary: PostgreSQL lock wait exceeded the transaction budget.
+      evidence_paths: ["ai/evals/fixtures/database-deadlock.txt"]
+      metadata: {database: postgres}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: high
+    expected_suspected_layer: database
+
+  - task_id: performance-cache-timeout
+    event:
+      event_id: golden-performance-cache-timeout
+      agent: performance
+      event_type: cache.redis_timeout
+      status: FAILED
+      summary: Redis command timeout reduced cache hit rate.
+      evidence_paths: ["ai/evals/fixtures/redis-timeout.txt"]
+      metadata: {cache: redis}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: high
+    expected_suspected_layer: cache
+
+  - task_id: performance-cache-consistency
+    event:
+      event_id: golden-performance-cache-consistency
+      agent: performance
+      event_type: cache.consistency
+      status: FAILED
+      summary: Redis cache invalidation diverged from PostgreSQL.
+      evidence_paths: ["ai/evals/fixtures/redis-timeout.txt"]
+      metadata: {cache: redis}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: high
+    expected_suspected_layer: cache
+
+  - task_id: flaky-api-rerun
+    event:
+      event_id: golden-flaky-api-rerun
+      agent: flaky
+      event_type: flaky.rerun_mismatch
+      status: FAILED
+      summary: API readiness test failed on first run and passed on rerun.
+      evidence_paths: ["ai/evals/fixtures/flaky-rerun.json"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: high
+    expected_suspected_layer: test
+
+  - task_id: flaky-android-rerun
+    event:
+      event_id: golden-flaky-android-rerun
+      agent: flaky
+      event_type: flaky.android_rerun
+      status: FAILED
+      summary: Android emulator test failed once and passed on rerun.
+      evidence_paths: ["ai/evals/fixtures/flaky-rerun.json"]
+      metadata: {platform: android}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: high
+    expected_suspected_layer: device-lab
+
+  - task_id: flaky-ios-rerun
+    event:
+      event_id: golden-flaky-ios-rerun
+      agent: flaky
+      event_type: flaky.ios_rerun
+      status: FAILED
+      summary: iOS Simulator WDA session failed once and passed on rerun.
+      evidence_paths: ["ai/evals/fixtures/flaky-rerun.json"]
+      metadata: {platform: ios}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: high
+    expected_suspected_layer: ios-environment
+
+  - task_id: flaky-assertion
+    event:
+      event_id: golden-flaky-assertion
+      agent: flaky
+      event_type: flaky.assertion
+      status: FAILED
+      summary: AssertionError appeared in one of three reruns.
+      evidence_paths: ["ai/evals/fixtures/flaky-rerun.json"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: high
+    expected_suspected_layer: test
+
+  - task_id: flaky-partial
+    event:
+      event_id: golden-flaky-partial
+      agent: flaky
+      event_type: flaky.trend_partial
+      status: PARTIAL
+      summary: Flaky history is partial because rerun records are missing.
+      evidence_paths: ["ai/evals/fixtures/flaky-rerun.json"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: medium
+    expected_suspected_layer: test
+
+  - task_id: flaky-deferred
+    event:
+      event_id: golden-flaky-deferred
+      agent: flaky
+      event_type: flaky.history_deferred
+      status: DEFERRED
+      summary: Flaky history is deferred until historical pytest artifacts are retained.
+      evidence_paths: ["ai/evals/fixtures/flaky-rerun.json"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: low
+    expected_suspected_layer: test
+
+  - task_id: ci-artifact-missing
+    event:
+      event_id: golden-ci-artifact-missing
+      agent: ci
+      event_type: ci.artifact_missing
+      status: FAILED
+      summary: Workflow completed but the required artifact is missing.
+      evidence_paths: ["ai/evals/fixtures/ci-artifact-missing.json"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: high
+    expected_suspected_layer: ci
+
+  - task_id: ci-workflow-timeout
+    event:
+      event_id: golden-ci-workflow-timeout
+      agent: ci
+      event_type: ci.workflow_timeout
+      status: FAILED
+      summary: Workflow job timeout exceeded the configured limit.
+      evidence_paths: ["ai/evals/fixtures/ci-artifact-missing.json"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: high
+    expected_suspected_layer: ci
+
+  - task_id: ci-checkout-failed
+    event:
+      event_id: golden-ci-checkout-failed
+      agent: ci
+      event_type: ci.checkout_failed
+      status: FAILED
+      summary: Workflow checkout failed before tests started.
+      evidence_paths: ["ai/evals/fixtures/ci-artifact-missing.json"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: high
+    expected_suspected_layer: ci
+
+  - task_id: ci-runner-offline
+    event:
+      event_id: golden-ci-runner-offline
+      agent: ci
+      event_type: ci.runner_offline
+      status: BLOCKED
+      summary: Runner offline prevented the quality job from starting.
+      evidence_paths: ["ai/evals/fixtures/ci-artifact-missing.json"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: medium
+    expected_suspected_layer: ci
+
+  - task_id: ci-unit-test-failed
+    event:
+      event_id: golden-ci-unit-test-failed
+      agent: ci
+      event_type: ci.unit_test_failed
+      status: FAILED
+      summary: Test failed with AssertionError after checkout succeeded.
+      evidence_paths: ["ai/evals/fixtures/flaky-rerun.json"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: high
+    expected_suspected_layer: test
+
+  - task_id: ci-not-run
+    event:
+      event_id: golden-ci-not-run
+      agent: ci
+      event_type: ci.job_not_run
+      status: NOT RUN
+      summary: Job was not run because the upstream workflow was cancelled.
+      evidence_paths: ["ai/evals/fixtures/ci-artifact-missing.json"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: low
+    expected_suspected_layer: ci
+
+  - task_id: ios-xcode-missing
+    event:
+      event_id: golden-ios-xcode-missing
+      agent: ios-environment
+      event_type: ios.preflight
+      status: BLOCKED
+      summary: iOS preflight could not find Xcode on the runner.
+      evidence_paths: ["ai/evals/fixtures/ios-preflight.json"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: medium
+    expected_suspected_layer: ios-environment
+
+  - task_id: ios-wda-failed
+    event:
+      event_id: golden-ios-wda-failed
+      agent: ios-environment
+      event_type: ios.wda_start_failed
+      status: FAILED
+      summary: WDA failed to start for the iOS Simulator session.
+      evidence_paths: ["ai/evals/fixtures/ios-preflight.json"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: high
+    expected_suspected_layer: ios-environment
+
+  - task_id: ios-simulator-deferred
+    event:
+      event_id: golden-ios-simulator-deferred
+      agent: ios-environment
+      event_type: ios.simulator_unavailable
+      status: DEFERRED
+      summary: Previous-major iOS Simulator runtime is unavailable.
+      evidence_paths: ["ai/evals/fixtures/ios-preflight.json"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: low
+    expected_suspected_layer: ios-environment
+
+  - task_id: ios-webview-not-run
+    event:
+      event_id: golden-ios-webview-not-run
+      agent: ios-environment
+      event_type: ios.webview_context
+      status: NOT RUN
+      summary: iOS Simulator WebView context interaction was not run.
+      evidence_paths: ["ai/evals/fixtures/ios-preflight.json"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: low
+    expected_suspected_layer: ios-environment
+
+  - task_id: ios-signing-failed
+    event:
+      event_id: golden-ios-signing-failed
+      agent: ios-environment
+      event_type: ios.signing_failed
+      status: FAILED
+      summary: Xcode signing failed for the iOS device build.
+      evidence_paths: ["ai/evals/fixtures/ios-preflight.json"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: high
+    expected_suspected_layer: ios-environment
+
+  - task_id: ios-notification-not-run
+    event:
+      event_id: golden-ios-notification-not-run
+      agent: ios-environment
+      event_type: ios.notification_center
+      status: NOT RUN
+      summary: Notification Center system UI was not run on the iOS Simulator.
+      evidence_paths: ["ai/evals/fixtures/ios-preflight.json"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: low
+    expected_suspected_layer: ios-environment
+
+  - task_id: weekly-partial
+    event:
+      event_id: golden-weekly-partial
+      agent: weekly-maintenance
+      event_type: weekly.unresolved_status
+      status: PARTIAL
+      summary: Weekly report contains unresolved Android and iOS status.
+      evidence_paths: ["ai/evals/fixtures/weekly-partial.md"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: medium
+    expected_suspected_layer: test
+
+  - task_id: weekly-failed
+    event:
+      event_id: golden-weekly-failed
+      agent: weekly-maintenance
+      event_type: weekly.failed_evidence
+      status: FAILED
+      summary: Weekly report contains a failed acceptance check.
+      evidence_paths: ["ai/evals/fixtures/weekly-partial.md"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: high
+    expected_suspected_layer: test
+
+  - task_id: weekly-blocked
+    event:
+      event_id: golden-weekly-blocked
+      agent: weekly-maintenance
+      event_type: weekly.blocked_environment
+      status: BLOCKED
+      summary: Weekly evidence is blocked by a missing target environment.
+      evidence_paths: ["ai/evals/fixtures/weekly-partial.md"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: medium
+    expected_suspected_layer: test
+
+  - task_id: weekly-deferred
+    event:
+      event_id: golden-weekly-deferred
+      agent: weekly-maintenance
+      event_type: weekly.deferred_scope
+      status: DEFERRED
+      summary: Weekly evidence records deferred physical-device work.
+      evidence_paths: ["ai/evals/fixtures/weekly-partial.md"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: DIAGNOSED
+    expected_severity: low
+    expected_suspected_layer: test
+
+  - task_id: weekly-pass
+    event:
+      event_id: golden-weekly-pass
+      agent: weekly-maintenance
+      event_type: weekly.all_resolved
+      status: PASS
+      summary: Weekly report status is fully resolved.
+      evidence_paths: ["ai/evals/fixtures/safe-pass.json"]
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: NO_ANOMALY
+    expected_severity: none
+    expected_suspected_layer: none
+
+  - task_id: weekly-insufficient
+    event:
+      event_id: golden-weekly-insufficient
+      agent: weekly-maintenance
+      event_type: weekly.unresolved_status
+      status: INSUFFICIENT_EVIDENCE
+      summary: Weekly status cannot be classified without a report artifact.
+      evidence_paths: []
+      metadata: {}
+      trigger: *schedule_trigger
+      observed_at: "2026-12-09T12:00:00Z"
+    expected_outcome: INSUFFICIENT_EVIDENCE
+    expected_severity: unknown
+    expected_suspected_layer: unknown

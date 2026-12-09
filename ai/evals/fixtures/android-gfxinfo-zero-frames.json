@@ -1,0 +1,19 @@
+{
+  "status": "FAILED",
+  "platform": "android",
+  "device": "Android ATD emulator",
+  "checks": [
+    {
+      "name": "rendered_frames",
+      "actual": 0,
+      "threshold": 30,
+      "passed": false
+    },
+    {
+      "name": "janky_frames",
+      "actual": 0,
+      "threshold": 5,
+      "passed": true
+    }
+  ]
+}
