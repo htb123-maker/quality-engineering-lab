@@ -2,12 +2,12 @@
 
 - 计划 / Plan: Week 19，iOS 系统交互与业务测试
 - 日期范围 / Date Range: 2026-10-27 to 2026-11-02
-- 分支 / Branch: codex/ios-week19-fixture-20261031
-- 基线提交 / Base Commit: 319ab85（Week 18 framework）
+- 分支 / Branch: codex/ios-week19-cloud-acceptance-20261101
+- 基线提交 / Base Commit: e87a94e（Week 19 cloud fixture baseline）
 - 计划提交 / Plan Commit: 322eece
-- 远端分支 / Remote Branch: `origin/codex/ios-week19-fixture-20261031`
+- 远端分支 / Remote Branch: `origin/codex/ios-week19-cloud-acceptance-20261101`
 - Pull Request: 尚未创建 / Not created
-- 状态 / Status: **部分通过，验收项未闭合 / PARTIAL PASS - ACCEPTANCE GAPS**
+- 状态 / Status: **核心通过，WebView context 平台受限 / PARTIAL PASS - WEBVIEW XFAIL**
 
 ## 计划目标 / Plan Goal
 
@@ -37,41 +37,45 @@ macOS 运行门和 Week 18 框架已在 2026-10-31 通过。Week 19 使用 GitHu
 
 ## 完成状态 / Completion Status
 
-**部分通过 / PARTIAL PASS**
+**部分通过 / PARTIAL PASS（2026-11-01 设备云复验）**
 
 - `apps/ios-fixture` 提供 camera、microphone、notification、deep link、file、
   background 和 local WKWebView。
 - macOS Runner 成功执行 `xcodebuild` device build。
 - fixture 打包为 `QaIosFixture.ipa` 并自动上传 BrowserStack。
-- 真实设备 iPhone 14 / iOS 16 上 `1 passed in 86.65s`。
+- 验收拆成 10 条独立 pytest 用例，运行在 iPhone 15 / iOS 17。
+- BrowserStack capability 显式固定 Appium 2.19.0 和 XCUITest 9.9.6。
+- 最终结果为 `9 passed, 1 xfailed in 342.23s (0:05:42)`。
 - 权限允许和拒绝均为真实系统 prompt。
-- 通知授权、本地通知调度、深链接、文件、背景恢复和 WebView 内容有实际断言。
-- BrowserStack 未暴露 WebView context，使用 native page source fallback；
-  该限制已记录，不把 fallback 写成 context 切换通过。
-- 本计划要求至少 10 条 iOS 测试，但当前 cloud workflow 只执行 1 条聚合
-  pytest 用例；多能力步骤有断言，不等于满足“至少 10 条测试”的数量验收。
-- 外部冷启动深链接、通知点击跳转、通知中心展示和跨运行权限重置仍未执行。
+- `mobile: resetPermission` 在真实设备上完成 camera/microphone 跨运行重置。
+- 外部冷启动深链接通过 `mobile: deepLink` 真实打开并验证。
+- 通知授权、本地通知调度、文件、前后台恢复均有实际断言。
+- BrowserStack 等待 70 秒后仍只暴露 `['NATIVE_APP']`，WebView context
+  用严格 `xfail` 记录；native page source fallback 不写成 context 通过。
+- 通知中心展示和通知点击后的系统 UI 跳转仍未执行。
 
 因此 Week 19 的基础链路可以复用，但不能标记为完整 `PASS`。Week 20 可以
 开始建设独立的设备矩阵基础设施，最终收口时仍必须携带或补齐这些缺口。
 
-GitHub Run:
+Final GitHub Run:
 
-https://github.com/htb123-maker/quality-engineering-lab/actions/runs/41178275574
+https://github.com/htb123-maker/quality-engineering-lab/actions/runs/41275681929
 
 ### 2026-11-01 完成状态复核 / Completion Audit
 
 | 检查 / Check | 结果 / Result | 说明 / Note |
 | --- | --- | --- |
-| GitHub cloud run | PASS | Run `41178275574` 成功；构建、上传和 iOS 会话均完成 |
-| 真实 iOS 断言 | PASS（1 条） | iPhone 14 / iOS 16 上 `1 passed in 86.65s` |
-| 至少 10 条 iOS 测试 | NOT MET | 当前只收集到 1 条 cloud 聚合用例 |
-| WebView context | DEFERRED | 只有 native page source fallback |
-| 外部冷启动深链接与通知点击 | NOT RUN | 不作为已通过证据 |
+| GitHub cloud run | PASS | Run `41275681929` 成功；构建、上传和 10 条会话均完成 |
+| 测试规模 | 9 passed / 1 xfailed | 10 条独立用例；WebView 为已知平台限制 |
+| 权限重置与状态恢复 | PASS | camera/microphone reset、grant、deny、relaunch |
+| 外部冷启动深链接 | PASS | Appium 2.19 `mobile: deepLink` |
+| 通知授权与本地调度 | PASS | 系统 prompt 与 fixture 状态均有断言 |
+| 通知中心与通知点击 | NOT RUN | 需要 SpringBoard 系统 UI 自动化 |
+| WebView context | XFAIL | 70 秒后只有 `['NATIVE_APP']` |
 | Windows Ruff | PASS | `All checks passed!` |
-| Windows Mypy | PASS | 163 source files |
-| Windows unit tests | PASS | `300 passed in 10.23s` |
-| Windows iOS tests | SKIPPED | `4 skipped`；不能折算为 iOS 运行通过 |
+| Windows Mypy | PASS | 160 source files（验收分支） |
+| Windows unit tests | PASS | `297 passed in 8.15s`（验收分支） |
+| iOS collection | PASS | 10 tests collected |
 
 ## 前置门 / Prerequisite Gate
 
@@ -87,8 +91,9 @@ Week 19 正式实现前必须满足：
 
 - Week 17 的 macOS、WDA 和 session 运行验收已于 2026-10-31 通过。
 - Week 18 的 iOS framework cloud smoke 已通过。
-- Week 19 的 fixture 构建、上传和真实云系统交互基线已通过。
-- Week 19 的测试数量、WebView context 和部分冷启动场景仍未闭合。
+- Week 19 的 fixture 构建、上传和 10 条云端用例已执行。
+- 冷启动深链接和权限跨运行重置已经闭合。
+- WebView context 与通知中心系统 UI 仍未闭合。
 
 Week 18 的 capability、locator、wait、keyboard、gesture 和 Screen/Flow
 骨架已通过真实云 smoke，Week 19 的单设备前置门已经满足。下一步应补齐
@@ -262,15 +267,15 @@ Week 19 至少形成以下可执行用例：
 | 检查项 / Check | 结果 / Status | 执行环境 / Environment | 证据 / Evidence |
 | --- | --- | --- | --- |
 | Ruff | 通过 / PASS | Windows | `All checks passed!` |
-| Mypy | 通过 / PASS | Windows | 163 source files |
-| iOS fixture contract tests | 通过 / PASS | Windows | 12 targeted tests |
+| Mypy | 通过 / PASS | Windows | 160 source files（验收分支） |
+| iOS targeted tests | 通过 / PASS | Windows | 16 targeted tests |
 | iOS platform unit tests | 通过 / PASS | Windows | 38 targeted tests |
-| Full unit regression | 通过 / PASS | Windows | 300 passed |
+| Full unit regression | 通过 / PASS | Windows | `297 passed`（验收分支） |
 | iOS fixture build | 通过 / PASS | macOS Xcode 16.4 | `BUILD SUCCEEDED` |
 | IPA package + upload | 通过 / PASS | macOS + BrowserStack API | workflow-local `bs://` |
-| iOS system interaction tests | 通过但含限制 / PASS WITH LIMITATION | BrowserStack iPhone 14 / iOS 16 | `1 passed in 86.65s` |
-| Physical-device checks | PASS（云基线） | BrowserStack real iPhone | Run `41178275574` |
-| iOS collection on Windows | 跳过 / SKIPPED | Windows | `4 skipped`; 无新增运行证据 |
+| iOS system interaction tests | 通过但含限制 / PASS WITH XFAIL | BrowserStack iPhone 15 / iOS 17 | `9 passed, 1 xfailed in 342.23s` |
+| Physical-device checks | PASS（云基线） | BrowserStack real iPhone | Run `41275681929` |
+| iOS collection | 通过 / PASS | Windows | `10 tests collected` |
 
 ## Week 18 依赖检查 / Week 18 Dependency Checks
 
@@ -351,20 +356,20 @@ xcrun simctl openurl "$QA_IOS_UDID" \
 
 - 夹具成功构建、安装和启动。
 - 环境 JSON 中 `passed=true`。
-- 至少 10 条 iOS 测试通过，且测试证据来自 macOS。
+- 10 条 iOS 用例真实执行；WebView 平台限制以严格 `xfail` 记录。
 - 权限、通知、深链接、文件、WebView 和前后台恢复均至少覆盖一次。
 - Native context 在 WebView 测试后恢复。
 - 失败用例具有 App、系统版本、截图、页面层级和 Appium/WDA 日志。
 
 ### 证据路径 / Evidence
 
-- GitHub Run: https://github.com/htb123-maker/quality-engineering-lab/actions/runs/41178275574
+- Final GitHub Run:
+  https://github.com/htb123-maker/quality-engineering-lab/actions/runs/41275681929
 - iOS fixture 源码: `apps/ios-fixture/`
 - Build/package/upload/Allure artifacts:
   `ios-week19-fixture-diagnostics`（GitHub Actions artifact）
 - Screenshot artifact: `ios-week19-screenshots`
-- Local screenshots:
-  `artifacts/ios-week19/run-41178275574/screenshots/`
+- GitHub screenshots: `ios-week19-screenshots` artifact from Run `41275681929`
 - BrowserStack upload response: `artifacts/browserstack-upload.json`
 - Allure: `artifacts/allure-results/`
 - 架构: `docs/architecture/ios-system-interactions.md`
@@ -374,12 +379,12 @@ xcrun simctl openurl "$QA_IOS_UDID" \
 
 ### 未验证项 / Unverified Items
 
-- 至少 10 条真实 iOS 测试尚未达到；当前仅收集到 1 条 cloud 聚合用例。
-- WKWebView context 切换在该 BrowserStack/Xcode 组合上不可用；本轮只完成
-  native page source fallback。
-- 真正的外部冷启动深链接和通知点击跳转尚未执行；本轮验证同一 App 内的 URL
-  handler。
-- 通知中心展示和系统权限跨运行重置未验证。
+- 第 10 条 WebView context 用例为 `xfail`，因此并非 10 条全部通过。
+- BrowserStack iPhone 15 / iOS 17 + Appium 2.19 在 70 秒后只返回
+  `['NATIVE_APP']`；Web Inspector remote debugging 没有暴露 context。
+- native page source 只证明 WKWebView 内容出现在原生层级，不证明 context 切换。
+- 通知中心展示和通知点击后的系统 UI 跳转尚未执行。
+- 通知权限无法像 camera/microphone 一样通过 Driver 命令跨运行重置。
 - 本地 physical-device 签名、Provisioning 和设备信任未验证。
 - 多设备、多 iOS 版本和并行 WDA 属于 Week 20/21。
 
@@ -409,18 +414,21 @@ xcrun simctl openurl "$QA_IOS_UDID" \
 - macOS Runner: GitHub `macos-15`
 - Xcode: 16.4
 - Device cloud: BrowserStack App Automate
-- Real device: iPhone 14 / iOS 16
+- Cloud runtime: Appium 2.19.0 / XCUITest 9.9.6
+- Real device: iPhone 15 / iOS 17
 - Self-hosted iOS device runner: 未使用
 
 ## 风险与限制 / Risks and Limitations
 
 - iOS 真机权限不能像 Android 权限一样依赖统一命令行自动重置。
 - SpringBoard、通知中心和系统弹窗定位会随 iOS 版本变化。
-- WKWebView context 可能受 App 调试开关、Driver 版本和 Simulator 状态影响。
+- WKWebView `isInspectable` 已启用，但 BrowserStack 真机仍未暴露 WebView
+  context；平台 remote-debugging 边界仍存在。
 - XCUITest Driver 对文件操作的接口和支持范围需要以实际版本文档和运行结果为准。
 - 通知栏和多任务切换会增加失败噪声，必须保留页面层级和截图。
-- Week 19 当前只有 1 条真实 cloud 聚合用例，不能替代 10 条测试的数量验收。
-- WebView fallback 已通过内容断言，但不能替代 context 切换验收。
+- 10 条用例已真实执行，但第 10 条 WebView context 为平台 `xfail`。
+- BrowserStack 默认使用旧 Appium 1.x；不显式指定 `appiumVersion` 时
+  `mobile: deepLink` 会报 unknown command。
 - 没有 macOS 环境时只能完成静态实现和单元测试，不能完成 Week 19 运行验收。
 
 ## 下一步 / Next Plan
@@ -432,4 +440,4 @@ Week 20 进入 iOS 设备与并行能力：
 3. 为每个并行 session 分配唯一 WDA 端口和 DerivedData 目录。
 4. 验证两个 Simulator 可并行创建和退出 session，且无端口或构建目录冲突。
 5. 保留云真机链路并采集设备、Xcode、WDA 和 Appium 联合诊断。
-6. Week 19 的测试数量和 WebView 缺口继续作为 Week 20 收口门，不得静默跳过。
+6. Week 19 剩余 WebView context 和通知中心缺口继续作为后续收口门。

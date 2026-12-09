@@ -7,24 +7,90 @@
 - 计划提交 / Plan Commit: 08764dc
 - 远端分支 / Remote Branch: 已推送 / Pushed
 - Pull Request: 尚未创建 / Not created
-- 完成状态 / Completion Status: **部分通过，运行验收延期 / PARTIAL - RUNTIME ACCEPTANCE DEFERRED**
+- 完成状态 / Completion Status: **环境验收通过，项目 App 延至 Week 19 / ENVIRONMENT PASS - PROJECT APP DEFERRED**
 
-## 验收调度 / Acceptance Schedule
+## 2026-10-31 运行验收 / Runtime Acceptance
+
+macOS 运行门已于 2026-10-31 放行，执行环境为 GitHub 托管
+`macos-15-arm64`、Xcode 16.4 和 iOS 18.5 Simulator。
+
+首次运行 [#41165941514](https://github.com/htb123-maker/quality-engineering-lab/actions/runs/41165941514)
+成功通过环境预检，但 iOS smoke 失败。原因是冷启动 WDA 在 240 秒内没有提供
+`/status`，第二次尝试尚未完成时 pytest 的 600 秒总超时先触发。
+
+修复内容：
+
+- `QA_IOS_SHOW_XCODE_LOG=true`，保留 WDA 构建日志。
+- 冷启动 `wdaLaunchTimeout` 从 240 秒提高到 600 秒。
+- 将重复尝试收敛为一次完整尝试。
+- iOS session smoke 外层超时提高到 900 秒。
+
+修复后的 [#41167106841](https://github.com/htb123-maker/quality-engineering-lab/actions/runs/41167106841)
+结论为 `success`，Job 用时 8 分 33 秒：
+
+| 检查 / Check | 结果 / Result | 证据 / Evidence |
+| --- | --- | --- |
+| macOS / Xcode | PASS | Darwin, Xcode 16.4 |
+| iOS runtime | PASS | iOS 18.5 available |
+| Simulator | PASS | iPhone 16, booted |
+| WDA build and status | PASS | ready after 211,615 ms |
+| Appium XCUITest session | PASS | session created |
+| Window size | PASS | `393 x 852` |
+| Session quit | PASS | Appium `DELETE /session` returned 200 |
+| pytest iOS smoke | PASS | `1 passed in 242.06s` |
+| Allure | PASS | result artifacts uploaded |
+
+物理设备门仍为 `BLOCKED`：当前自托管 iOS Runner 为 0，设备云未配置，
+因此真机签名、Provisioning、设备信任和真机矩阵没有在本轮执行。
+
+物理门已选择设备云路线。应用层现支持 BrowserStack、Sauce Labs 和
+LambdaTest capability，并新增 `ios-cloud-smoke.yml`。由于仓库尚无
+项目上传 App，完整项目 App session 尚未执行。
+
+2026-10-31 已完成设备云环境验收：
+
+- `IOS_CLOUD_USER` 和 `IOS_CLOUD_ACCESS_KEY` 已配置。
+- 使用 BrowserStack 官方示例 App `bs://sample.app`。
+- 真实设备为 iPhone 14 / iOS 16。
+- GitHub Run
+  [#41173821288](https://github.com/htb123-maker/quality-engineering-lab/actions/runs/41173821288)
+  结论为 `success`。
+- Appium session、窗口读取、session 退出和 pytest smoke 通过。
+- smoke 用时 18.52 秒，Job 用时 31 秒。
+
+该结果证明 BrowserStack 凭据、网络、真实 iPhone 分配和 Appium 链路成立。
+`IOS_CLOUD_APP` 和项目自己的签名 App 仍未配置，因此项目 App 真机验收仍待执行。
+
+## Week 17 最终验收结论 / Final Acceptance
+
+| 验收范围 / Scope | 结论 / Result | 边界 / Boundary |
+| --- | --- | --- |
+| Windows 静态预检与单测 | PASS | 不能替代 macOS runtime |
+| macOS Xcode / Simulator | PASS | GitHub macOS Runner |
+| WDA build / status | PASS | ready after 211,615 ms |
+| Appium XCUITest session | PASS | Simulator |
+| iOS session smoke / Allure | PASS | `1 passed` |
+| Device cloud credentials | PASS | Username + Access Key |
+| Device cloud real session | PASS | iPhone 14 / iOS 16 sample App |
+| Project iOS App | DEFERRED | Week 19 fixture/upload |
+| Local physical signing | DEFERRED | cloud provider-managed path |
+
+Week 17 的环境验收已经完成，可以正式关闭环境阻塞。项目 App 的真机行为、
+业务 locator 和系统交互不属于 Week 17，继续保持未来周次验收。
+
+## 历史延期记录 / Historical Deferral
 
 Week 17 的静态验证、环境预检、WDA/签名诊断和自托管真机准备已经形成可用基线。
-以下依赖 macOS/Xcode 的运行项不在 Week 17 继续阻塞，统一延期到 Week 21
-iOS 阶段验收一起执行：
+以下项目曾在 macOS 运行门放行前延期到 Week 21：
 
-- 本轮分支的 macOS Simulator 预检，要求 `passed=true`。
-- WDA 首次构建、`WebDriverAgentRunner` 启动和真实 Appium session。
-- 当前 iOS 代码基线上的 `tests/ios` smoke、Appium 日志和 Allure 证据。
+- 本轮分支的 macOS Simulator 预检；现已在 2026-10-31 通过。
+- WDA 首次构建、`WebDriverAgentRunner` 启动和真实 Appium session；现已通过。
+- 当前 iOS 代码基线上的 `tests/ios` smoke、Appium 日志和 Allure 证据；现已通过。
 - 真机签名、Provisioning Profile、设备信任和 Developer Mode 的可执行验证；
   仅在 Week 21 已具备 Mac 或设备云时纳入阶段门。
 
-Week 21 验收时使用当时最新的 iOS 分支，不要求重新检出 Week 17 的历史提交。
-必须重新执行环境检查、iOS smoke 和证据归档，不能用旧 macOS baseline
-代替当前代码结果。若 Week 21 仍没有可用 macOS 环境，该项保持延期，不得
-把 `SKIPPED` 或 `NOT RUN` 写成 `PASS`。
+Week 21 仍必须使用当时最新的 iOS 分支做阶段验收，不能用 Week 17 历史结果
+替代后续能力。本次通过只关闭 Week 17 的环境门，不关闭 Week 18 到 Week 21。
 
 English summary: runtime acceptance is deferred to the Week 21 iOS stage gate.
 Week 18 may proceed with framework work, but the deferred checks must be rerun
@@ -334,18 +400,20 @@ artifacts/allure-results exists
 - CI workflow: `.github/workflows/ios-smoke.yml`
 - Physical-device workflow: `.github/workflows/ios-device-smoke.yml`
 - Self-hosted runner runbook: `docs/runbooks/ios-self-hosted-device-runner.md`
-- Environment JSON: `artifacts/ios-environment.json`（macOS 运行时生成）
+- Successful environment JSON: `artifacts/ios-environment/20261031/run-41167106841/ios-environment.json`
+- Successful Appium log: `artifacts/ios-environment/20261031/run-41167106841/appium-ios.log`
+- Successful Allure results: `artifacts/ios-environment/20261031/run-41167106841/allure-results/`
+- Failed cold-start evidence: `artifacts/ios-environment/20261031/run-41165941514/`
 - Windows physical-device preflight: `artifacts/ios-device-preflight/20261025/windows-preflight.json`
-- Appium log: `artifacts/appium-ios.log`
+- Successful macOS run: https://github.com/htb123-maker/quality-engineering-lab/actions/runs/41167106841
+- Failed cold-start run: https://github.com/htb123-maker/quality-engineering-lab/actions/runs/41165941514
 - Previous macOS baseline: https://github.com/htb123-maker/quality-engineering-lab/actions/runs/37327396190
 
 ## 未验证项 / Unverified Items
 
-- **延期到 Week 21：** macOS `check_ios_environment.py --doctor` 的真实
-  Xcode/WDA 结果。
-- **延期到 Week 21：** WDA 首次构建和 `WebDriverAgentRunner` 启动。
-- **延期到 Week 21：** Appium `POST /session`、`tests/ios` smoke 和 Allure 证据。
-- **延期到 Week 21：** 真机 Apple Team、证书、Provisioning Profile、设备信任
+- **已完成：** macOS 环境预检、WDA 构建、`WebDriverAgentRunner` 启动、
+  Appium `POST /session`、`tests/ios` smoke 和 Allure 证据。
+- **仍延期：** 真机 Apple Team、证书、Provisioning Profile、设备信任
   和 Developer Mode；只有具备 Mac 或设备云时才纳入验收。
 - 设备云端点、凭据注入、App 上传和 provider-specific capabilities。
 - 两个 iOS Simulator 版本、多 WDA 端口和 DerivedData 隔离；属于 Week 20。
@@ -394,5 +462,6 @@ Week 18 进入 iOS 框架骨架：
 4. 在 macOS Runner 上记录至少一条真实 iOS session 和一条业务页面操作。
 5. 保留 `ios-environment.json`、Appium 日志和 Allure 作为 Week 18 基线证据。
 
-Week 17 延期的 macOS/WDA/session 验收仍以 Week 21 阶段门为准。Week 18 只在
-获得 macOS 执行环境时记录本轮证据；否则继续保留为显式未验证项。
+Week 17 的 macOS/WDA/session 环境验收已经完成。现在恢复 Week 18，下一步
+建设 iOS capability profile、locator、keyboard、gesture 和 Screen/Flow，
+并在同一 macOS Runner 上记录真实页面操作。物理设备项继续保留延期。

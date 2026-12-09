@@ -41,15 +41,15 @@ Week 20 的设备矩阵运行验收。当前不得把以下目标写成 `PASS`�
 
 ### Week 19 入口核对 / Week 19 Entry Audit
 
-Week 19 为 **PARTIAL PASS**，不是完整通过：
+Week 19 为 **PARTIAL PASS**，不是完整通过。2026-11-01 设备云复验后：
 
-- 真实 iPhone 14 / iOS 16 cloud run 成功，`1 passed in 86.65s`。
+- iPhone 15 / iOS 17 cloud run 成功，10 条用例结果为
+  `9 passed, 1 xfailed in 342.23s`。
 - fixture 构建、IPA 打包、BrowserStack 上传和系统交互基线通过。
-- 计划要求至少 10 条 iOS 测试，当前只收集到 1 条 cloud 聚合用例。
-- WKWebView context 不可用，只完成 native page source fallback。
-- 外部冷启动深链接、通知点击和通知中心展示未执行。
-- Windows unit tests 为 `300 passed`；`tests/ios` 为 `4 skipped`，不构成
-  iOS 运行证据。
+- 外部冷启动深链接、权限跨运行重置、通知授权/本地调度均已通过。
+- WKWebView 等待 70 秒后仍只暴露 `NATIVE_APP`，对应用例为严格 `xfail`。
+- 通知中心展示和通知点击后的系统 UI 跳转仍未执行。
+- Windows 验收分支 unit tests 为 `297 passed`；10 条 iOS 用例全部被收集。
 
 Week 19 的单设备基础足以开始 Week 20 的矩阵基础设施，但 Week 20 最终收口
 必须继续携带上述缺口，不能通过切换计划默认将其视为完成。
@@ -317,7 +317,7 @@ xcrun simctl list devices available -j
 - BrowserStack 并发额度是否支持多台云真机尚未确认。
 - 当前 XCUITest Driver 对 DerivedData capability 的实际支持方式尚未验证。
 - 本地 Apple 签名、Provisioning 和设备信任仍不属于云真机基线已证明内容。
-- Week 19 的 10 条测试规模和 WebView context 缺口仍未闭合。
+- Week 19 的 WebView context 和通知中心系统 UI 缺口仍未闭合。
 
 ## 变更文件 / Files Changed
 
@@ -365,7 +365,7 @@ xcrun simctl list devices available -j
 - WDA 端口空闲检查与最终绑定之间存在时间窗口，仍可能被其他进程抢占。
 - 云真机网络、排队和设备可用性会放大 session 创建时间，需要明确超时上限。
 - DerivedData 隔离会增加磁盘占用，必须生成到项目 `artifacts/` 并有界清理。
-- Week 19 未闭环的测试数量和 WebView 约束不能因 Week 20 开工而消失。
+- Week 19 未闭环的 WebView 和通知中心约束不能因 Week 20 开工而消失。
 
 ## 下一步 / Next Plan
 

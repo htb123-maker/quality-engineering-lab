@@ -242,3 +242,49 @@ Windows verification is intentionally limited to:
 The `iOS Appium Smoke` workflow owns macOS execution. It writes
 `artifacts/ios-environment.json`, starts Appium, executes `tests/ios`, and
 uploads the diagnostics. A Windows `1 skipped` is never iOS runtime evidence.
+
+## Week 18 iOS Framework Layer
+
+Week 18 inserts shared screen composition and platform-specific iOS primitives
+between pytest and the XCUITest Driver.
+
+```mermaid
+flowchart LR
+    T["pytest"] --> F["Shared Flow"]
+    F --> S["Screen / Component"]
+    S --> I["IosLocator"]
+    S --> W["MobileWait"]
+    F --> K["IosKeyboard"]
+    F --> G["IosGestures"]
+    I --> D["XCUITest Driver"]
+    W --> D
+    K --> D
+    G --> D
+    D --> A["Simulator, local device, or cloud device"]
+```
+
+The shared `LocatorLike` contract lets Android and iOS own different locator
+enums while reusing wait, screen, component, and flow mechanics. Capability
+profiles select Simulator, local physical device, or a provider-managed cloud
+device without silent fallback.
+
+Cloud sample evidence proves the framework path through a real iPhone and
+XCUITest session. Project App evidence still requires `IOS_CLOUD_APP` and the
+Week 19 fixture.
+
+## Week 19 Fixture Path
+
+```mermaid
+flowchart LR
+    X["macOS xcodebuild"] --> I["Unsigned QaIosFixture.ipa"]
+    I --> U["BrowserStack app upload"]
+    U --> B["bs:// App ID"]
+    B --> S["XCUITest session on real iPhone"]
+    S --> F["Fixture permissions / notifications"]
+    S --> D["Deep link / files / WebView / recovery"]
+    D --> R["pytest + Allure"]
+```
+
+The Week 19 run builds the fixture from source on every run rather than storing
+an IPA in Git. The uploaded App ID is workflow-local and passed to pytest through
+`QA_IOS_CLOUD_APP`.

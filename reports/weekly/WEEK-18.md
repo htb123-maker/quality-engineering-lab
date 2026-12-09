@@ -7,7 +7,7 @@
 - 计划提交 / Plan Commit: c8e451a
 - 远端分支 / Remote Branch: 已推送 / Pushed
 - Pull Request: 尚未创建 / Not created
-- 状态 / Status: **计划已开启，实施未开始 / PLANNED ONLY**
+- 状态 / Status: **框架骨架通过，项目 App 待 Week 19 / FRAMEWORK PASS - PROJECT APP DEFERRED**
 
 ## 计划目标 / Plan Goal
 
@@ -26,27 +26,48 @@ English summary: build the Week 18 iOS framework skeleton around explicit
 XCUITest capability profiles, iOS-specific locators, keyboard and gesture
 primitives, shared Screen/Flow composition, and one macOS-backed smoke.
 
-本计划只开启框架建设。Week 17 延期到 Week 21 的 Simulator/WDA/session
-运行验收仍然有效；没有 macOS 环境时，相关项必须保持显式未验证。
+本计划只开启框架建设。Week 17 的 Simulator/WDA/session 运行验收已于
+2026-10-31 通过，Week 18 可以恢复实施并复用同一 macOS Runner。
+
+## 环境门更新 / Environment Gate Update
+
+macOS 运行门已于 2026-10-31 通过。Week 18 恢复为当前 iOS 实施周，按
+capability profile、locator、wait、keyboard、gesture 和 Screen/Flow 顺序建设。
+物理设备门仍未放行，因此真机签名和真机系统行为保持延期。
+
+延期不改变 capability、locator、keyboard、gesture、Screen/Flow 和 macOS
+smoke 的验收要求；Windows 单测不能替代真实 session。
 
 ## 完成状态 / Completion Status
 
-**未开始 / NOT STARTED（检查日期 2026-10-27）**
+**框架骨架完成 / FRAMEWORK SKELETON COMPLETE**
 
-截至 `f11c9ca`，Week 18 只有计划和元数据提交：
+2026-10-31 已完成以下实现：
 
-- `c8e451a` 新增 Week 18 计划并更新报告索引。
-- `fa26ea5` 和 `f11c9ca` 只更新 Week 17/18 的远端与计划提交记录。
-- `git diff --stat c8e451a..f11c9ca` 仅包含报告文件，没有源码、配置或测试变更。
-- `packages/qa_core/platforms/ios` 尚不存在，没有 iOS locator、keyboard 或
-  gesture 模块。
-- `tests/ios` 仍只有既有 session smoke，没有 Week 18 Screen smoke。
-- 计划中的 iOS runbook、架构说明和 capability profile 均未新增。
-- Ruff、Mypy、targeted unit tests 和 iOS smoke 均未执行。
+- `packages/qa_core/platforms/ios` 新增 iOS locator、keyboard 和 gesture。
+- `IosLocator` 支持 accessibility id、predicate string 和 class chain，并拒绝
+  明显的 Android-only locator 表达式。
+- 共享 `LocatorLike` 让 Android 和 iOS 复用 `MobileWait`、`Screen`、
+  `Component` 和 `Flow`，但保留平台专用 locator enum。
+- capability profile 明确区分 Simulator、本地 physical device 和 cloud provider。
+- 本地 physical device 缺少 UDID 或 Apple Team ID 时在 session 前失败。
+- `IosKeyboard` 覆盖输入、Return 提交和键盘收起。
+- `IosGestures` 使用 `mobile: swipe` 和 `mobile: scroll`，不硬编码屏幕坐标。
+- 新增 iOS Screen/Flow/swipe 真实云 smoke。
 
-结论：Week 18 是“计划已开启”，不是“部分完成”。Week 19 可以继续创建计划，
-但在 Week 18 的 locator、wait、keyboard 和 gesture 骨架可复用之前，Week 19
-不能进入完成状态。
+真实云运行：
+
+- Run
+  [#41174699516](https://github.com/htb123-maker/quality-engineering-lab/actions/runs/41174699516)
+  结论为 `success`。
+- BrowserStack 真实设备 iPhone 14 / iOS 16。
+- `2 passed, 1 skipped in 42.53s`。
+- `2 passed` 包括 cloud session 和 iOS Screen/Flow/swipe smoke。
+- `1 skipped` 是本地 macOS-only test，不计入 cloud pass。
+- Allure 截图和窗口尺寸已归档。
+
+局限：本轮使用 `bs://sample.app` 验证框架链路，尚未上传项目自己的 App。
+项目 App 的定位器、键盘和手势覆盖属于 Week 19。
 
 ## 第 17 周交接 / Week 17 Handoff
 
@@ -57,12 +78,15 @@ Week 17 已完成：
 - macOS Simulator 与自托管真机的 Appium workflow 定义。
 - Windows 上可执行的静态解析、配置和单元测试。
 
-Week 17 延期到 Week 21：
+Week 17 已于 2026-10-31 完成 macOS 运行验收：
 
-- 当前 iOS 代码基线上的 macOS Simulator 预检 `passed=true`。
-- WDA 构建和真实 Appium session。
+- macOS Simulator 预检 `passed=true`。
+- WDA 构建、`/status` ready 和真实 Appium session。
 - `tests/ios` smoke、Appium 日志和 Allure 证据。
-- 真机签名与设备信任。
+
+仍延期到物理设备门：
+
+- 真机签名、Provisioning、设备信任和 Developer Mode。
 
 Week 18 不重新定义这些验收标准，只在其上增加框架能力。若本轮获得
 macOS Runner，可以把 Week 18 证据作为 Week 21 阶段验收的一部分；否则
@@ -119,8 +143,8 @@ flowchart LR
     W18 --> W19["Week 19<br/>iOS 系统交互与业务测试"]
     W19 --> W20["Week 20<br/>真机、设备云与并行"]
     W20 --> W21["Week 21<br/>iOS 阶段验收"]
-    W17 -. "运行验收延期" .-> W21
-    W18 -. "运行证据可汇入" .-> W21
+    W17 -. "macOS PASS 2026-10-31" .-> W21
+    W18 -. "Simulator 证据可汇入" .-> W21
     class W18 current
     classDef current fill:#2d7ff9,color:#fff,stroke:#1b4f9c,stroke-width:2px
 ```
@@ -192,12 +216,13 @@ WebView、深链接和文件属于 Week 19；多 Simulator、DerivedData 和 WDA
 
 | 检查项 / Check | 结果 / Status | 执行环境 / Environment | 证据 / Evidence |
 | --- | --- | --- | --- |
-| Ruff | 未执行 / NOT RUN | Windows | 实现后执行 |
-| Mypy | 未执行 / NOT RUN | Windows | 实现后执行 |
-| Week 18 targeted unit tests | 未执行 / NOT RUN | Windows | 实现后执行 |
-| Full unit regression | 未执行 / NOT RUN | Windows | 收口前执行 |
-| iOS session | 未执行 / NOT RUN | macOS | 取决于 macOS Runner |
-| iOS screen smoke | 未执行 / NOT RUN | macOS | 取决于 macOS Runner |
+| Ruff | 通过 / PASS | Windows | `All checks passed!` |
+| Mypy | 通过 / PASS | Windows | `Success: no issues found in 159 source files` |
+| Week 18 targeted unit tests | 通过 / PASS | Windows | `36 passed in 0.35s` |
+| Full unit regression | 通过 / PASS | Windows | `293 passed in 6.06s` |
+| Local iOS tests | 显式跳过 / SKIPPED | Windows | `3 skipped`，不计入通过 |
+| iOS cloud session | 通过 / PASS | BrowserStack iPhone 14 / iOS 16 | `2 passed, 1 skipped in 42.53s` |
+| iOS screen/gesture smoke | 通过 / PASS | BrowserStack iPhone 14 / iOS 16 | Screen + Flow + swipe |
 
 `SKIPPED`、`NOT RUN` 和 `PASS` 必须保持区分，不能把平台跳过写成通过。
 
@@ -257,19 +282,25 @@ appium --address 127.0.0.1 --port 4723
 
 ### 证据路径 / Evidence
 
-- 环境 JSON: `artifacts/week18-ios-environment.json`
-- Appium 日志: `artifacts/appium-ios.log`
-- Allure: `artifacts/week18-allure-results`
-- 截图与页面层级: `artifacts/ios-diagnostics/`
-- GitHub Run: macOS 实际执行后回填
+- Cloud Run: https://github.com/htb123-maker/quality-engineering-lab/actions/runs/41174699516
+- Cloud Allure: `artifacts/ios-week18/run-41174699516/allure-results/`
+- Week 17 Simulator environment:
+  `artifacts/ios-environment/20261031/run-41167106841/ios-environment.json`
+- Week 17 Appium/WDA log:
+  `artifacts/ios-environment/20261031/run-41167106841/appium-ios.log`
+- Framework source: `packages/qa_core/platforms/ios/`
+- Shared locator contract: `packages/qa_core/mobile/locators.py`
+- Runtime smoke: `tests/ios/test_screen_framework.py`
+- Architecture: `docs/architecture/ios-screen-framework.md`
+- Runbook: `docs/runbooks/ios-locator-wait-keyboard-triage.md`
 
 ### 未验证项 / Unverified Items
 
-- 当前分支的 macOS Simulator 环境预检。
-- 当前分支的 WDA 构建和真实 Appium session。
-- 当前分支的 iOS Screen smoke、键盘与手势。
-- 真机签名和设备信任。
-- Week 17 延期项仍以 Week 21 阶段门为准。
+- 项目自己的 iOS App 尚未上传；本轮 cloud smoke 使用 `bs://sample.app`。
+- 键盘输入和收起只有单元测试，没有在项目 App 上做真实键盘操作。
+- 本地 physical device profile 的签名和 provisioning 尚未执行。
+- 系统设置页的业务 locator 和 project-App Screen 属于 Week 19。
+- 两个 Simulator 版本、多 WDA 端口和 DerivedData 隔离属于 Week 20。
 
 ## 计划变更文件 / Planned Files
 
