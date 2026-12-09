@@ -2,7 +2,7 @@
 
 > 本页由 `scripts/build_doc_index.py` 自动生成，请勿手工编辑。
 
-共 45 篇设计文档，按主题分组。
+共 62 篇设计文档，按主题分组。
 
 ## 目标与计划 / Goals and Plan
 
@@ -11,10 +11,14 @@
 
 ## 架构与结构图 / Architecture
 
+- [只读 Agent 监控架构 / Read-Only Agent Monitoring Architecture](architecture/agent-monitoring.md)
 - [Android Device Matrix and Parallel Evidence](architecture/android-device-matrix.md)
 - [Android Screen Framework](architecture/android-screen-framework.md)
 - [Android System Interactions](architecture/android-system-interactions.md)
+- [iOS Screen Framework](architecture/ios-screen-framework.md)
+- [iOS System Interactions](architecture/ios-system-interactions.md)
 - [Mobile Driver Call Chain](architecture/mobile-driver-call-chain.md)
+- [性能可观测性与 Trace 关联 / Performance Observability and Trace Correlation](architecture/performance-observability.md)
 - [项目结构与技术栈总览](architecture/project-overview.md)
 
 ## 架构决策 / ADR
@@ -29,6 +33,8 @@
 - [ADR-0008: 缓存旁路、TTL 与最终一致性策略](adr/0008-cache-aside-ttl-and-eventual-consistency.md)
 - [ADR-0009: RBAC 能力矩阵、BOLA 与输入加固](adr/0009-rbac-bola-and-input-hardening.md)
 - [ADR-0010: 并行连接预算、故障注入与缺陷草稿](adr/0010-parallel-budgets-fault-injection-and-defect-drafts.md)
+- [ADR-0011: 独立性能环境与机器可判定 SLO](adr/0011-isolated-performance-environment-and-slo-gates.md)
+- [ADR-0012: 性能指标、Trace 与监控栈边界](adr/0012-performance-observability-and-trace-correlation.md)
 
 ## 测试策略 / Test Strategy
 
@@ -36,12 +42,14 @@
 
 ## 排障手册 / Runbooks
 
+- [Agent 监控排查 / Agent Monitoring Triage](runbooks/agent-monitoring-triage.md)
 - [Android Wireless ADB Disconnect and Session Recovery](runbooks/android-adb-transport-recovery.md)
 - [Android Appium Multi-Instance and Port Isolation](runbooks/android-appium-multi-instance.md)
 - [Android Cross-Host Appium Device Pool](runbooks/android-cross-host-device-pool.md)
 - [Android Dark Mode, Font Scale, and Display Density](runbooks/android-dark-mode-font-and-density.md)
 - [Android Device Matrix Triage](runbooks/android-device-matrix-triage.md)
 - [Android Locator and Wait Triage](runbooks/android-locator-and-wait-triage.md)
+- [Android Mobile Performance Collection](runbooks/android-mobile-performance.md)
 - [Android OEM Settings, Notifications, and Background Policy](runbooks/android-oem-settings-and-background-policy.md)
 - [Android Orientation, Locale, and RTL Verification](runbooks/android-orientation-locale-rtl.md)
 - [Android Permissions and Recovery Triage](runbooks/android-permissions-and-recovery-triage.md)
@@ -55,11 +63,23 @@
 - [数据库锁等待与死锁排查 / Database Lock-Wait and Deadlock Triage](runbooks/database-lock-and-deadlock-triage.md)
 - [Failed Quality Gate Triage Runbook](runbooks/failed-quality-gate.md)
 - [Fault Injection and Defect Draft Triage](runbooks/fault-injection-and-defect-drafts.md)
+- [iOS 真机云验收 / iOS Cloud Device Provider Acceptance](runbooks/ios-cloud-device-provider.md)
+- [iOS Deep Links, Files, and WebView Triage](runbooks/ios-deep-links-files-webview.md)
+- [iOS Locator, Wait, and Keyboard Triage](runbooks/ios-locator-wait-keyboard-triage.md)
+- [iOS Permissions and Notifications Triage](runbooks/ios-permissions-notifications-triage.md)
 - [iOS Self-Hosted Physical Device Runner](runbooks/ios-self-hosted-device-runner.md)
 - [iOS WDA Build and Signing Triage](runbooks/ios-wda-signing-triage.md)
 - [iOS XCUITest Simulator and Device Environment Runbook](runbooks/ios-xcuitest-simulator.md)
 - [Local SUT Docker Compose Runbook](runbooks/local-sut-compose.md)
+- [监控栈失败排查 / Monitoring Stack Triage](runbooks/monitoring-stack-triage.md)
 - [并行数据隔离失败排查 / Parallel Data-Isolation Failure Triage](runbooks/parallel-data-isolation-failures.md)
+- [性能 Smoke 失败排查 / Performance Smoke Triage](runbooks/performance-smoke-triage.md)
 - [Redis Cache and Consistency Triage](runbooks/redis-cache-and-consistency-triage.md)
 - [Week 1 Environment Recovery](runbooks/week1-environment-recovery.md)
 - [Yuque Project Hub Runbook](runbooks/yuque-project-hub.md)
+
+## 其他 / Other
+
+- [Stress、Spike、容量与拐点 / Stress, Spike, Capacity, and Breakpoints](performance/capacity-and-breakpoints.md)
+- [性能负载模型 / Performance Load Model](performance/load-model.md)
+- [Mobile Performance Evidence](performance/mobile-performance.md)
