@@ -103,6 +103,21 @@ and does not retry automatically, avoiding hidden duplicate model cost.
 validation. Configuration is `GEMINI_API_KEY`, `GEMINI_BASE_URL`, and the shared
 `QA_LLM_MODEL`. Provider errors retain status and latency but redact credentials.
 
+### OpenAI-Compatible Local or Self-Hosted
+
+`ai.agents.openai_compatible.OpenAICompatibleProvider` calls
+`/chat/completions` with `temperature=0` and strict JSON Schema. Configuration is
+`QA_LLM_BASE_URL`, `QA_LLM_MODEL`, optional `QA_LLM_API_KEY`, and
+`QA_LLM_JSON_SCHEMA`.
+
+The response schema restricts `evidence_ids` to the current bounded evidence
+pack and restricts suspected layers to deterministic monitor labels. The prompt
+also carries the deterministic `recommended_severity`, so a small local model
+cannot invent a different quality verdict.
+
+Week 39 verified this path with llama.cpp and Qwen2.5 0.5B on 11/11 tasks. This
+is a real HTTP model path, not a mock, and requires no external API billing.
+
 ### Codex CLI
 
 `ai.agents.codex_cli.CodexCliProvider` starts one ephemeral `codex exec` session

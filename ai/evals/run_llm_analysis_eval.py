@@ -394,7 +394,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--require-human-review", action="store_true")
     parser.add_argument(
         "--provider",
-        choices=("auto", "openai", "gemini", "codex", "none"),
+        choices=("auto", "openai", "gemini", "compatible", "codex", "none"),
         default="auto",
     )
     parser.add_argument("--require-provider", action="store_true")

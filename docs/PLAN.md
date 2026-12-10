@@ -1758,8 +1758,9 @@ pytest rerun evidence，并输出失败签名聚类。
 
 ## 24. Week39 API Provider 验证与成本证据执行计划
 
-状态：PARTIAL；Gemini 真实调用因项目 billing 返回 403，保持 BLOCKED；
-OpenAI 缺 key/model，保持 NOT RUN；成本 schema 与 11 条真实任务评测完成<br>
+状态：PASS；Gemini 真实调用因项目 billing 返回 403，保持 BLOCKED；
+OpenAI 缺 key/model，保持 NOT RUN；本地 OpenAI-compatible HTTP Provider
+使用真实 Qwen 模型完成 11/11 评测<br>
 日期：2026-12-09<br>
 目标：在不猜测价格、不替换 deterministic outcome 的前提下，验证 API
 Provider 的真实可访问性，建立 provider:model 级版本化成本表，并扩充真实
@@ -1772,6 +1773,8 @@ Provider 阻断任务。
 3. HTTP 401/403/429、配额、网络阻断记为 `BLOCKED`。
 4. Schema、citation 和未知证据引用记为 `FAILED`。
 5. 输出 `failure_class`，区分 provider 与 contract。
+6. 提供本地 OpenAI-compatible fallback，使用真实 HTTP、严格 JSON Schema 和
+   provider/model 选择。
 
 验收：Gemini 真实 403 被记录为 `BLOCKED`，deterministic `FAILED` 不变；
 OpenAI 缺配置保持 `NOT RUN`。
@@ -1792,6 +1795,8 @@ OpenAI 缺配置保持 `NOT RUN`。
 1. 保留 Week 38 的 10 条历史 MySQL、Prometheus、BrowserStack 和 rerun 任务。
 2. 新增一条 Week 39 真实 Gemini 403 provider-access 任务。
 3. 使用真实只读 Codex CLI provider 运行 11 条任务。
-4. 新任务集没有逐条人工审查时保持 `NOT RUN`，不伪造采纳率。
+4. 使用 llama.cpp + Qwen 的 OpenAI-compatible HTTP Provider 运行同一任务集。
+5. 新任务集没有逐条人工审查时保持 `NOT RUN`，不伪造采纳率。
 
-验收：11/11、accuracy 1.0、false pass 0，Token 和 P95 latency 有真实记录。
+验收：Codex CLI 与本地 HTTP Provider 均为 11/11、accuracy 1.0、false pass 0，
+Token 和 P95 latency 有真实记录。

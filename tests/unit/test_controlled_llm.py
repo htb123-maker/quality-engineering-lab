@@ -20,6 +20,10 @@ from ai.agents.controlled_llm import (
     run_controlled_analysis,
 )
 from ai.agents.gemini import GeminiProvider, GeminiProviderConfig
+from ai.agents.openai_compatible import (
+    OpenAICompatibleProvider,
+    OpenAICompatibleProviderConfig,
+)
 from ai.agents.openai_responses import (
     ResponsesProvider,
     ResponsesProviderConfig,
@@ -337,6 +341,72 @@ def test_provider_factory_prefers_openai_then_gemini() -> None:
     assert gemini.provider_name == "gemini-generate-content"
     openai.close()
     gemini.close()
+
+
+def test_openai_compatible_provider_records_json_usage_and_request_id() -> None:
+    captured: dict[str, Any] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["url"] = str(request.url)
+        captured["body"] = json.loads(request.content)
+        return httpx.Response(
+            200,
+            headers={"x-request-id": "local-http"},
+            json={
+                "id": "chatcmpl-local",
+                "model": "local-test-model",
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(_analysis_payload())
+                        }
+                    }
+                ],
+                "usage": {
+                    "prompt_tokens": 120,
+                    "completion_tokens": 40,
+                    "total_tokens": 160,
+                },
+            },
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    provider = OpenAICompatibleProvider(
+        OpenAICompatibleProviderConfig(
+            base_url="http://local.example/v1",
+            model="local-test-model",
+        ),
+        client=client,
+    )
+
+    record = run_controlled_analysis(_report(), provider)
+    client.close()
+
+    assert record["status"] == "PASS"
+    assert record["provider"] == "openai-compatible"
+    assert record["request_id"] == "local-http"
+    assert record["token_usage"]["total_tokens"] == 160
+    assert captured["url"] == "http://local.example/v1/chat/completions"
+    assert captured["body"]["response_format"]["type"] == "json_schema"
+    assert captured["body"]["response_format"]["json_schema"]["strict"] is True
+    schema = captured["body"]["response_format"]["json_schema"]["schema"]
+    assert schema["properties"]["evidence_ids"]["items"]["enum"] == ["E001", "E002"]
+    assert "recommended_severity" in captured["body"]["messages"][1]["content"]
+    assert captured["body"]["temperature"] == 0
+
+
+def test_provider_factory_selects_explicit_openai_compatible_provider() -> None:
+    provider = create_analysis_provider(
+        "compatible",
+        environment={
+            "QA_LLM_BASE_URL": "http://127.0.0.1:18080/v1",
+            "QA_LLM_MODEL": "qwen-local",
+        },
+    )
+
+    assert provider is not None
+    assert provider.provider_name == "openai-compatible"
+    provider.close()
 
 
 def test_codex_cli_provider_uses_isolated_read_only_session(

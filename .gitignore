@@ -14,6 +14,8 @@ htmlcov/
 .venv/
 .uv/
 .uv-cache/
+.tools/
+.local-models/
 
 # Local configuration and secrets
 .env

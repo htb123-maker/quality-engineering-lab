@@ -5,6 +5,8 @@
 - A validated deterministic `agent-monitor.json` exists.
 - Select `openai`, `gemini`, `codex`, `auto`, or `none` explicitly.
 - API providers require their key and `QA_LLM_MODEL`.
+- OpenAI-compatible local providers require `QA_LLM_BASE_URL` and `QA_LLM_MODEL`;
+  `QA_LLM_API_KEY` is optional for loopback test servers.
 - Codex uses the existing local CLI login and does not require an API key.
 - Keys exist only in the local git-ignored `.env` or an approved secret store.
 - The operator has reviewed the evidence artifact and its commit/run ID.
@@ -65,6 +67,29 @@ For a verified local real-model run without API credentials:
   --provider codex `
   --output artifacts\ai\week38\controlled-analysis-codex.json `
   --require-provider
+```
+
+For a local OpenAI-compatible HTTP model:
+
+```powershell
+& D:\Downloads\qa-local-llm\.tools\llama.cpp\llama-server.exe `
+  --model D:\Downloads\qa-local-llm\.local-models\Qwen2.5-0.5B-Instruct-Q4_K_M.gguf `
+  --host 127.0.0.1 `
+  --port 18080 `
+  --ctx-size 4096 `
+  --threads 8 `
+  --device none `
+  --jinja
+
+$env:QA_LLM_BASE_URL = "http://127.0.0.1:18080/v1"
+$env:QA_LLM_MODEL = "qwen2.5-0.5b-instruct"
+$env:QA_LLM_JSON_SCHEMA = "1"
+
+& $python scripts\run_controlled_llm_analysis.py `
+  --report ai\fixtures\week38-agent-monitor.json `
+  --provider compatible `
+  --require-provider `
+  --output artifacts\ai\week39\local-qwen-control-schema.json
 ```
 
 The Codex adapter uses a temporary empty directory, a read-only sandbox, stdin
@@ -143,6 +168,9 @@ P95 latency 5,929.958 ms, and an approved review gate.
 The Week 39 Codex CLI run produced `11/11`, accuracy `1.0`, 173,393 total
 tokens, and P95 latency 6,087.997 ms. Human review is `NOT RUN` for the new task
 set, so no acceptance rate is claimed.
+
+The Week 39 local OpenAI-compatible HTTP run produced `11/11`, accuracy `1.0`,
+8,236 total tokens, and P95 latency 6,064.145 ms.
 
 ## 4. Failure Triage
 

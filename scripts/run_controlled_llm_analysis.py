@@ -30,7 +30,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--provider",
-        choices=("auto", "openai", "gemini", "codex", "none"),
+        choices=("auto", "openai", "gemini", "compatible", "codex", "none"),
         default="auto",
         help="auto prefers API providers; codex uses the local authenticated CLI",
     )
