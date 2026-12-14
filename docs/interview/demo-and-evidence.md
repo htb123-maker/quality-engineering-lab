@@ -1,5 +1,20 @@
 # 演示脚本与证据索引 / Demo and Evidence Guide
 
+## 可量化事实
+
+以下数字可以从当前 `main` 和 CI 配置直接复核：
+
+- pytest 收集 926 条：单元 463、API 254、集成 52、Android 60、iOS 52、E2E 43、
+  Smoke 2。API 的 254 条来自 199 个测试函数及参数化展开。
+- Golden Tasks 共 51 条：Week 32 基线 30 条、Week 38 受控 LLM 10 条、Week 39
+  Provider/成本 11 条；CI 自动执行其中 30 条确定性基线。
+- Week 29 的 600 秒 Soak：13,304 requests、22.15 req/s、P95/P99 23/29 ms、
+  0 failures。
+- Week 16 的 60 条 Android 用例拆分为 AVD 39 条、真机 21 条。
+
+这些是测试收集量、固定评测集结果或隔离环境实测值，不是“所有环境全部通过”的
+宣传数字。
+
 ## 15 分钟演示顺序
 
 | 时间 | 展示内容 | 要证明的能力 |
@@ -20,7 +35,10 @@
 uv run pytest tests/unit -q
 uv run ruff check .
 uv run mypy packages tests performance ai
-uv run python -m ai.evals.run_golden_tasks
+uv run python -m ai.evals.run_golden_tasks `
+  --tasks ai/golden_tasks/week32.jsonl `
+  --review ai/evals/week32-human-review.json `
+  --require-human-review
 ```
 
 ### 本地 SUT
@@ -37,7 +55,7 @@ docker compose -f apps/compose/compose.yaml down --volumes --remove-orphans
 
 ```powershell
 gh workflow run week31-quality-pipeline.yml `
-  --ref study/week-32-comprehensive-acceptance
+  --ref main
 ```
 
 ## 演示时先说什么
@@ -57,7 +75,7 @@ gh workflow run week31-quality-pipeline.yml `
 | 云设备 | `tests/ios/test_cloud_session.py` | `week31-ios-cloud-optional` | 可选；当前 quota `BLOCKED` |
 | 性能 | `performance/`、`configs/` | `week31-performance` | 隔离 SUT + smoke |
 | 趋势 | `packages/qa_core/reporting/` | `week31-trends` | JUnit/JSON + bounded cache |
-| Agent Eval | `ai/golden_tasks/`、`ai/evals/` | `week32-ai-eval` | 30 个 Golden Tasks |
+| Agent Eval | `ai/golden_tasks/`、`ai/evals/` | `week32-ai-eval` | 30 条确定性基线；Week 38/39 另有 21 条受控 Provider 任务 |
 | 权限 | `ai/agents/registry.yaml` | Quality/unit | 5 个只读 Agent |
 | 缺陷 | Issue #16、`apps/compose/api/app.py` | SUT 目标测试 + CI | JSON 405 回归 |
 

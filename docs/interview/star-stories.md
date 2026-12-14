@@ -233,6 +233,11 @@ timeout。
 **指标：** 当前确定性基线 `tasks=30`、accuracy `1.0`、evidence-reference `1.0`、
 Token `0`、cost `0`；这些是实测属性，不是 LLM 收益。
 
+**后续加固（Week 38/39）：** 在确定性基线之上增加受控 LLM Provider 适配、
+证据引用与版本化成本校验。Week 39 本地 OpenAI-compatible Provider 的 11 条
+任务达到 accuracy `1.0`、false-pass `0`，但 Gemini/OpenAI 云 Provider 仍分别为
+`BLOCKED`/`NOT RUN`，不能把固定集结果包装成通用模型准确率。
+
 **结果：** 证据缺失有显式状态，人工审批标记为必需。
 
 **复盘：** Agent 最小可信能力不是“回答像专家”，而是“没有证据时敢说不知道”。

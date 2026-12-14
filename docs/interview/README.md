@@ -29,15 +29,22 @@ flowchart LR
 
 ## 可诚实陈述的边界
 
-- Android 已有 Linux API 35 emulator 实跑。
+- 当前 pytest 收集规模为 926 条：单元 463、API 254、集成 52、Android 60、
+  iOS 52、E2E 43、Smoke 2。收集数不等于全量执行通过数，具体结果以报告和 CI
+  artifact 为准。
+- Android 已有 Linux API 35 emulator 实跑；Week 16 还记录了双 AVD 与真机混合
+  执行，但不代表所有 Android 机型矩阵通过。
 - iOS 必需路径是 macOS 15 + iOS Simulator 实跑；BrowserStack Free Trial 当前
   额度到期，保留为可选 `BLOCKED` 证据。
 - iOS WebView context 只暴露 `NATIVE_APP`，仍是 strict `xfail`。
 - 上一主版本 iOS runtime 兼容性仍为环境 `BLOCKED`。
 - Notification Center 的系统 UI 交互仍为 `NOT RUN`。
 - Week 21 没有重构前 duration 基线，因此不能声称 p95 有前后改进。
-- 当前 Agent 是确定性只读分诊基线，不是 LLM。Token 和成本为 0 是实测属性，
-  不能包装成“大模型 Agent 已上线”。
+- Week 32 的 30 条 Golden Tasks 是确定性只读分诊基线，accuracy `1.0` 只代表
+  这个固定集合；Week 38/39 在其上增加了受控 LLM 分析和 Provider 适配层。
+- Week 39 的本地 OpenAI-compatible Provider 已做真实 HTTP 验证；Gemini 和
+  OpenAI 云 Provider 分别保持 `BLOCKED` / `NOT RUN`，不能改写成云 Provider 已通过。
+- Week 38/39 新任务集的人工 review 仍为 `NOT RUN`，不能沿用 Week 32 的批准记录。
 
 ## 不能说过头的结论
 

@@ -115,10 +115,18 @@ structured signals + evidence references
 没有证据时返回 `INSUFFICIENT_EVIDENCE`。首批 5 个监控 Agent 的注册表把工具
 限制为只读，并禁止 Shell、写仓库、改阈值、建/关缺陷和发布。
 
+Week 38/39 在此之上加入受控 LLM 分析层：模型只生成结构化解释和证据引用，
+不能覆盖确定性结果；Provider 的 403/429/网络错误映射为 `BLOCKED`，schema 或
+citation 错误映射为 `FAILED`，缺少批准价格时成本为 `INCOMPLETE` / `null`。
+Week 39 只对本地 OpenAI-compatible Provider 完成了真实 HTTP 验证，Gemini 和
+OpenAI 云路径仍保持 `BLOCKED` / `NOT RUN`。
+
 - `ai/agents/evidence_triage.py`
 - `ai/agents/registry.yaml`
+- `ai/agents/controlled_llm.py`、`ai/agents/provider_factory.py`
 - `ai/golden_tasks/week32.jsonl`
 - `ai/evals/run_golden_tasks.py`
+- `ai/evals/run_llm_analysis_eval.py`、`docs/architecture/controlled-llm-analysis.md`
 - `docs/adr/0014-comprehensive-acceptance-evidence-and-agent-guardrails.md`
 
 ## 7. 主要取舍
