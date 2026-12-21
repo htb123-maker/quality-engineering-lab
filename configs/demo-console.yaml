@@ -1,0 +1,135 @@
+schema_version: 1
+
+project:
+  name: Quality Engineering Lab
+  summary: 共享测试核心与多执行面的全栈质量工程平台，覆盖 API、数据、移动端、性能、CI 与受控 Agent。
+  repository_url: https://github.com/htb123-maker/quality-engineering-lab
+
+links:
+  - label: 项目 README
+    path: README.md
+    kind: file
+  - label: 架构总览
+    path: docs/architecture/project-overview.md
+    kind: file
+  - label: 面试证据索引
+    path: docs/interview/demo-and-evidence.md
+    kind: file
+  - label: 周报索引
+    path: reports/README.md
+    kind: file
+  - label: Quality Pipeline
+    path: .github/workflows/week31-quality-pipeline.yml
+    kind: file
+
+suites:
+  - id: unit
+    label: 单元测试
+    path: tests/unit
+    description: 配置、契约、数据工厂、报告、Agent 与平台适配器的快速确定性测试。
+    evidence: reports/weekly/WEEK-39.md
+  - id: api
+    label: API 测试
+    path: tests/api
+    description: 认证、幂等、状态机、RBAC/BOLA、缓存一致性、限流与真实 SUT 接口行为。
+    evidence: reports/weekly/WEEK-39.md
+  - id: integration
+    label: 集成测试
+    path: tests/integration
+    description: PostgreSQL、Redis、MySQL、事务隔离、锁、缓存和可观测性集成链路。
+    evidence: reports/weekly/WEEK-29.md
+  - id: android
+    label: Android
+    path: tests/android
+    description: Appium 2 与 UiAutomator2 的权限、系统交互、恢复和设备矩阵场景。
+    evidence: reports/weekly/WEEK-16.md
+  - id: ios
+    label: iOS
+    path: tests/ios
+    description: XCUITest、WDA、Simulator、系统交互、稳定性和设备云适配场景。
+    evidence: reports/weekly/WEEK-21.md
+  - id: e2e
+    label: 跨层 E2E
+    path: tests/e2e
+    description: API 建数、移动 UI 操作、API/数据库状态校验与故障恢复。
+    evidence: reports/weekly/WEEK-23.md
+  - id: smoke
+    label: Smoke
+    path: tests/smoke
+    description: 最小环境和本地被测系统连通性检查。
+    evidence: reports/weekly/WEEK-39.md
+
+golden_task_sets:
+  - id: week32-baseline
+    label: Week 32 确定性分诊基线
+    path: ai/golden_tasks/week32.jsonl
+    description: 30 条固定证据分诊任务，覆盖 PASS、FAILED、BLOCKED、无证据和错误通过回归。
+    evidence: reports/weekly/WEEK-32.md
+  - id: week38-controlled-llm
+    label: Week 38 受控 LLM 分析
+    path: ai/golden_tasks/week38.jsonl
+    description: 面向真实历史失败证据的受控解释、引用和失败分类任务。
+    evidence: reports/weekly/WEEK-38.md
+  - id: week39-provider-cost
+    label: Week 39 Provider 与成本
+    path: ai/golden_tasks/week39.jsonl
+    description: Provider 可访问性、失败分类与版本化成本证据任务。
+    evidence: reports/weekly/WEEK-39.md
+
+performance:
+  source: docs/performance/load-model.md
+  soak_heading: "## 12. Week 29 Soak 与恢复边界"
+  stages:
+    - id: baseline
+      label: Baseline
+      profile: configs/performance-baseline.yaml
+    - id: load
+      label: Load
+      profile: configs/performance-load.yaml
+    - id: stress
+      label: Stress
+      profile: configs/performance-stress.yaml
+    - id: spike
+      label: Spike
+      profile: configs/performance-spike.yaml
+    - id: soak
+      label: Soak
+      profile: configs/performance-soak.yaml
+  reports:
+    - label: Week 25 SLI/SLO 与独立环境
+      path: reports/weekly/WEEK-25.md
+    - label: Week 26 Baseline/Load 与数据池
+      path: reports/weekly/WEEK-26.md
+    - label: Week 27 Prometheus/Grafana/Tempo
+      path: reports/weekly/WEEK-27.md
+    - label: Week 28 Stress/Spike 与容量
+      path: reports/weekly/WEEK-28.md
+    - label: Week 29 Soak 与故障恢复
+      path: reports/weekly/WEEK-29.md
+
+limitations:
+  - id: ios-cloud
+    status: BLOCKED
+    title: BrowserStack 云真机
+    detail: 免费试用额度到期，云任务保留 BLOCKED 证据；必需路径仍是 macOS iOS Simulator。
+    source: reports/weekly/WEEK-39.md
+  - id: ios-webview
+    status: BLOCKED
+    title: iOS WebView context
+    detail: 当前云环境只暴露 NATIVE_APP，WebView 场景保持 strict xfail。
+    source: docs/interview/README.md
+  - id: android-matrix
+    status: PARTIAL
+    title: Android 全机型矩阵
+    detail: 已有 Linux API 35 emulator、双 AVD 与真机 60 条执行拆分，不代表所有 Android 机型。
+    source: reports/weekly/WEEK-16.md
+  - id: agent-human-review
+    status: NOT RUN
+    title: Week 38/39 新任务集人工复核
+    detail: 新任务集尚未完成逐条人工 review，不沿用 Week 32 的批准记录。
+    source: reports/weekly/WEEK-39.md
+  - id: production-capacity
+    status: NOT RUN
+    title: 生产容量结论
+    detail: Soak 和容量数据来自隔离测试环境，项目不进行生产压测。
+    source: docs/performance/load-model.md

@@ -4,7 +4,7 @@
 
 以下数字可以从当前 `main` 和 CI 配置直接复核：
 
-- pytest 收集 926 条：单元 463、API 254、集成 52、Android 60、iOS 52、E2E 43、
+- pytest 收集 938 条：单元 475、API 254、集成 52、Android 60、iOS 52、E2E 43、
   Smoke 2。API 的 254 条来自 199 个测试函数及参数化展开。
 - Golden Tasks 共 51 条：Week 32 基线 30 条、Week 38 受控 LLM 10 条、Week 39
   Provider/成本 11 条；CI 自动执行其中 30 条确定性基线。

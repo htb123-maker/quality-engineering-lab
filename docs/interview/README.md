@@ -29,7 +29,7 @@ flowchart LR
 
 ## 可诚实陈述的边界
 
-- 当前 pytest 收集规模为 926 条：单元 463、API 254、集成 52、Android 60、
+- 当前 pytest 收集规模为 938 条：单元 475、API 254、集成 52、Android 60、
   iOS 52、E2E 43、Smoke 2。收集数不等于全量执行通过数，具体结果以报告和 CI
   artifact 为准。
 - Android 已有 Linux API 35 emulator 实跑；Week 16 还记录了双 AVD 与真机混合

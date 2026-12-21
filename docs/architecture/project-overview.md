@@ -30,6 +30,9 @@ flowchart TB
     DOCS["docs<br/>目标、计划、ADR、架构、排障手册、测试策略"] --> REPORTS["reports<br/>DAY-xx 日报与 WEEK-xx 周报"]
     DOCS --> README["README.md 与两个索引页<br/>手机端阅读入口"]
     REPORTS --> README
+    REPORTS --> EXPORT["scripts/export_demo_evidence.py<br/>只读证据导出"]
+    EXPORT --> CONSOLE["apps/demo-console<br/>React / Vite 演示控制台"]
+    CONSOLE --> PAGES["GitHub Pages<br/>公开静态展示"]
 ```
 
 依赖方向只有一个：`tests` 使用 `packages/qa_core`，`qa_core` 通过 HTTP、SQL、
@@ -60,6 +63,7 @@ Agent、Provider 适配、Golden Tasks 与评测结果；`docs` 与 `reports` �
 | 并发 | pytest-xdist；API 默认 `-n 4`，Android 双 AVD 使用 `-n 2` | `pyproject.toml`、`scripts/run_android_matrix.ps1` |
 | 性能与可观测性 | Locust 负载形状、YAML profile、机器可判定 SLO、Prometheus/Grafana/Tempo | `performance/`、`configs/`、`infra/monitoring/`、`packages/qa_core/performance/` |
 | AI/Agent | 确定性证据分诊、Golden Tasks、受控 LLM 与 OpenAI-compatible Provider | `ai/agents/`、`ai/evals/`、`ai/golden_tasks/` |
+| 演示控制台 | React + TypeScript + Vite，读取只读证据 JSON 并由 GitHub Pages 发布 | `apps/demo-console/`、`scripts/export_demo_evidence.py`、`configs/demo-console.yaml` |
 | 日志 | structlog | `packages/qa_core/http/client.py` |
 | 本地环境 | Docker Compose：API + PostgreSQL 16 + Redis 7 + 可选 MySQL | `apps/compose/compose.yaml` |
 | CI | GitHub Actions：质量门、Golden Tasks、SUT、Android、MySQL、iOS Simulator/可选云、性能 Smoke、趋势聚合 | `.github/workflows/week31-quality-pipeline.yml` |
