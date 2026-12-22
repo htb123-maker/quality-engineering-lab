@@ -1,15 +1,6 @@
 name: iOS Week 19 Fixture Cloud
 
 on:
-  push:
-    paths:
-      - .github/workflows/ios-fixture-cloud.yml
-      - apps/ios-fixture/**
-      - packages/qa_core/config/settings.py
-      - packages/qa_core/driver/ios.py
-      - packages/qa_core/mobile/**
-      - packages/qa_core/platforms/ios/**
-      - tests/ios/test_week19_system_interactions.py
   workflow_dispatch:
     inputs:
       acceptance_target:
