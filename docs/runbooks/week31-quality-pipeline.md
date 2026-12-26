@@ -28,6 +28,9 @@ so an expired external trial does not create duplicate red checks after unrelate
 pushes. Use those workflows only when cloud quota has been confirmed.
 
 The trend job runs with `if: always()` so failed evidence is still indexed.
+It downloads only test-job artifacts and excludes its own `week31-trends`
+artifact, so rerunning a failed workflow cannot merge a previous attempt's
+`required-jobs` marker into the current result.
 
 ## Job Boundaries
 

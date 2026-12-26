@@ -545,6 +545,8 @@ jobs:
         with:
           path: artifacts/collected
           merge-multiple: true
+          # Exclude this job's own index artifact so reruns cannot merge stale failures.
+          pattern: "week3[125]-[!t]*"
       - name: Record required job failures
         if: always()
         shell: bash

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fnmatch
 from pathlib import Path
 from typing import Any
 
@@ -81,6 +82,32 @@ def test_quality_pipeline_collects_github_actions_runtime_evidence() -> None:
         if step.get("uses") == "actions/upload-artifact@v4"
     )
     assert "artifacts/collected/github-actions/" in upload["with"]["path"]
+
+
+def test_quality_pipeline_rerun_excludes_previous_trend_artifact() -> None:
+    workflow = _workflow(PIPELINE_PATH)
+    downloads = [
+        step
+        for step in workflow["jobs"]["trends"]["steps"]
+        if step.get("uses") == "actions/download-artifact@v4"
+    ]
+
+    assert len(downloads) == 1
+    pattern = downloads[0]["with"]["pattern"]
+    expected_inputs = {
+        "week31-quality",
+        "week31-sut",
+        "week31-android",
+        "week31-mysql",
+        "week31-ios-simulator",
+        "week31-ios-cloud-optional",
+        "week31-performance",
+        "week32-ai-eval",
+        "week35-defect-metrics",
+    }
+
+    assert all(fnmatch.fnmatchcase(name, pattern) for name in expected_inputs)
+    assert not fnmatch.fnmatchcase("week31-trends", pattern)
 
 
 def test_quality_pipeline_reuses_prebuilt_wda_derived_data() -> None:
