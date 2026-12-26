@@ -1800,3 +1800,68 @@ OpenAI 缺配置保持 `NOT RUN`。
 
 验收：Codex CLI 与本地 HTTP Provider 均为 11/11、accuracy 1.0、false pass 0，
 Token 和 P95 latency 有真实记录。
+
+## 25. P0 静态证据演示控制台执行计划
+
+状态：PARTIAL；本地实现与验证 PASS，GitHub Pages 线上部署等待合并到 `main`
+后执行<br>
+日期：2026-12-14<br>
+目标：给现有质量工程平台增加只读展示层，通过 GitHub Pages 让面试官在浏览器中
+直接查看真实测试、CI、性能和 Agent 证据，不新增云端执行后端。
+
+### P0-A 目标、数据协议与设计
+
+1. 更新 `docs/GOALS.md`，明确静态演示控制台的范围、证据规则和验收条件。
+2. 在本文件记录执行任务，不创建第三份项目规划文档。
+3. 新增 `docs/architecture/demo-console.md`，说明“执行层 -> 证据层 -> 导出器 ->
+   前端 -> GitHub Pages”的依赖方向。
+4. 定义版本化 `evidence.json` 协议，覆盖项目、测试套件、Golden Tasks、Soak、
+   CI run 和限制说明。
+
+### P0-B 证据导出器
+
+1. 新增 `configs/demo-console.yaml`，只配置套件目录、Golden Task 文件、报告入口
+   和展示标签，不复制性能数字或通过结论。
+2. 新增 `scripts/export_demo_evidence.py`，从仓库实际文件读取测试收集数量、
+   Golden Tasks 行数、Week 29 Soak 表格和限制说明。
+3. 支持可选 GitHub Actions run JSON；没有 CI 快照时保留明确状态，不伪造 job。
+4. 指标、JSONL 或 CI 快照格式不符合预期时抛出明确错误。
+5. 导出结果写入被 Git 忽略的前端 `public/data/evidence.json`。
+
+验收：真实仓库快照输出 938 条收集用例、51 条 Golden Tasks 和 Week 29 Soak
+关键指标；缺少 Soak 段或损坏 CI JSON 时测试失败。
+
+### P0-C 静态演示控制台
+
+1. 在 `apps/demo-console/` 建立 React + TypeScript + Vite 应用，使用 `lucide-react`
+   图标和本地 CSS，不引入远程字体或运行时 API。
+2. 实现四个视图：总览、测试与 CI、性能与响应、Agent 与边界。
+3. 用 hash 导航或页内状态实现视图切换，确保 GitHub Pages 静态托管刷新不 404。
+4. 所有状态以文字和颜色共同表达；每项证据提供仓库或 Actions 链接。
+5. 增加组件测试和生产构建，页面在桌面与移动宽度下保持可读且不重叠。
+
+验收：前端测试通过，`npm run build` 生成可部署静态目录；页面能从生成的
+`evidence.json` 展示真实测试、CI、性能和限制数据。
+
+### P0-D Pages 部署与文档
+
+1. 新增 `.github/workflows/demo-console-pages.yml`，在 `main` 更新或手动触发时
+   导出证据、构建前端并部署 GitHub Pages。
+2. 工作流在部署前下载当前提交关联的最新 `Quality Pipeline` run 快照。
+3. 更新根 README、文档索引和架构索引，加入本地构建、预览和部署说明。
+4. 不提交 `node_modules/`、`dist/`、`evidence.json` 或设备/性能原始 artifact。
+
+验收：工作流 YAML 合法；本地导出、前端测试、生产构建、Python 单元测试、Ruff、
+Mypy 和文档索引检查通过。实际 Pages URL 只有在合并到 `main` 并完成部署后才能
+标记为线上 `PASS`。
+
+### 本地验收结果
+
+- 证据导出：`suites=7`、`collected=938`、`golden_tasks=51`，并成功绑定
+  `Quality Pipeline` Run `49315112278` 的 11 个 job 快照。
+- Python 单元测试：`475 passed`。
+- 前端测试：3 个组件/交互测试通过。
+- 前端生产构建：`tsc --noEmit` 与 `vite build` 通过。
+- 静态检查：Ruff 通过；Mypy 检查 266 个源文件无问题；文档索引检查通过。
+- 浏览器验收：Playwright 检查桌面四视图和 390x844 移动视图，生产预览无控制台
+  错误，导航、状态和数字未出现遮挡。

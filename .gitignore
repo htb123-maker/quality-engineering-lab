@@ -48,3 +48,10 @@ Thumbs.db
 
 # Browser automation scratch space
 .playwright-cli/
+
+# Demo console build and generated evidence
+apps/demo-console/node_modules/
+apps/demo-console/dist/
+apps/demo-console/public/data/evidence.json
+apps/demo-console/coverage/
+output/playwright/
