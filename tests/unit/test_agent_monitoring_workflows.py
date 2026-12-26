@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fnmatch
 from pathlib import Path
 from typing import Any
 
@@ -81,6 +82,32 @@ def test_quality_pipeline_collects_github_actions_runtime_evidence() -> None:
         if step.get("uses") == "actions/upload-artifact@v4"
     )
     assert "artifacts/collected/github-actions/" in upload["with"]["path"]
+
+
+def test_quality_pipeline_rerun_excludes_previous_trend_artifact() -> None:
+    workflow = _workflow(PIPELINE_PATH)
+    downloads = [
+        step
+        for step in workflow["jobs"]["trends"]["steps"]
+        if step.get("uses") == "actions/download-artifact@v4"
+    ]
+
+    assert len(downloads) == 1
+    pattern = downloads[0]["with"]["pattern"]
+    expected_inputs = {
+        "week31-quality",
+        "week31-sut",
+        "week31-android",
+        "week31-mysql",
+        "week31-ios-simulator",
+        "week31-ios-cloud-optional",
+        "week31-performance",
+        "week32-ai-eval",
+        "week35-defect-metrics",
+    }
+
+    assert all(fnmatch.fnmatchcase(name, pattern) for name in expected_inputs)
+    assert not fnmatch.fnmatchcase("week31-trends", pattern)
 
 
 def test_quality_pipeline_reuses_prebuilt_wda_derived_data() -> None:
@@ -196,3 +223,44 @@ def test_ios_cloud_upload_403_becomes_blocked_evidence() -> None:
         "Run Week 19 acceptance cases",
     )
     assert "env.CLOUD_BLOCKED != 'true'" in week19["if"]
+
+
+def test_standalone_browserstack_workflows_are_manual_only() -> None:
+    workflows_dir = PROJECT_ROOT / ".github" / "workflows"
+    discovered: set[str] = set()
+    for path in workflows_dir.glob("*.yml"):
+        text = path.read_text(encoding="utf-8")
+        if "browserstack" not in text.lower() or path.name == "week31-quality-pipeline.yml":
+            continue
+        discovered.add(path.name)
+        workflow = _workflow(path)
+        triggers = workflow.get("on")
+        if triggers is None:
+            triggers = next(
+                value
+                for value in workflow.values()
+                if isinstance(value, dict) and "workflow_dispatch" in value
+            )
+        assert isinstance(triggers, dict)
+        assert set(triggers) == {"workflow_dispatch"}, path.name
+
+    assert discovered == {
+        "ios-cloud-sample-smoke.yml",
+        "ios-cloud-smoke.yml",
+        "ios-fixture-cloud.yml",
+        "ios-week21-cloud.yml",
+        "ios-week30-cloud-evidence.yml",
+        "ios-week30-mobile-performance.yml",
+        "ios-week30-weak-network.yml",
+    }
+
+
+def test_quality_pipeline_classifies_cloud_quota_as_blocked() -> None:
+    workflow = _workflow(PIPELINE_PATH)
+
+    step = _step(workflow, "ios-cloud", "Run cloud smoke and launch evidence")
+    run = step["run"]
+
+    assert "App Automate testing time has expired" in run
+    assert "ios-cloud-blocked.txt" in run
+    assert "BLOCKED" in run

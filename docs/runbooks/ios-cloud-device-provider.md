@@ -80,6 +80,23 @@ GitHub `workflow_dispatch` 只在 workflow 已存在于默认分支后，才能�
 或 CLI 直接触发。因此 `ios-cloud-smoke.yml` 需要先经过正常评审和合并；不能
 在只存在于 feature branch 时用 `gh workflow run` 调用。
 
+自动门禁只有 `.github/workflows/week31-quality-pipeline.yml` 中的可选
+`ios-cloud` job。它把 BrowserStack 配额到期记录为 `BLOCKED` artifact，不把
+外部额度错误伪装成代码成功，也不阻塞必需的 macOS Simulator 路径。
+
+以下历史设备云验收 workflow 只保留 `workflow_dispatch`，不会因为普通 `push`
+自动运行并产生红叉；需要云环境证据时手动触发：
+
+```text
+ios-cloud-smoke.yml
+ios-cloud-sample-smoke.yml
+ios-fixture-cloud.yml
+ios-week21-cloud.yml
+ios-week30-cloud-evidence.yml
+ios-week30-mobile-performance.yml
+ios-week30-weak-network.yml
+```
+
 ```powershell
 gh workflow run ios-cloud-smoke.yml `
   -f provider=browserstack `
@@ -117,12 +134,15 @@ gh run watch <run-id> --exit-status
 
 ## 8. 当前状态
 
-截至 2026-10-31：
+截至 Week 39：
 
 - 代码和 capability adapter 已准备并通过。
-- BrowserStack Username/Access Key 已配置。
-- BrowserStack sample App `bs://sample.app` 已在 iPhone 14 / iOS 16 上通过
-  Appium session（Run `41173821288`）。
-- 项目自己的测试 App 尚未上传，`IOS_CLOUD_APP` 尚未配置。
+- 历史 sample App `bs://sample.app` 曾在 iPhone 14 / iOS 16 上通过 Appium
+  session（Run `41173821288`）。
+- BrowserStack Free Trial 当前已到期，设备云结果保留为 `BLOCKED`。
+- 必需 iOS 路径是 macOS 15 + iOS Simulator；不能在云额度到期时宣称完整云真机
+  矩阵通过。
+- 统一流水线继续自动运行可选云检查；独立历史云 workflow 只在人工确认额度后
+  手动执行。
 
-云环境和凭据已经验证；项目 App 验收通过前，不能把项目真机覆盖标记为完成。
+完整云真机覆盖仍未完成，`BLOCKED` 不得改写为 `PASS`。

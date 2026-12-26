@@ -22,7 +22,15 @@ Workflow: `.github/workflows/week31-quality-pipeline.yml`
 - Nightly and weekly schedule: all jobs.
 - Manual `workflow_dispatch`.
 
+The optional `ios-cloud` job in this workflow is the canonical automatic cloud
+path. Historical standalone BrowserStack workflows are `workflow_dispatch` only,
+so an expired external trial does not create duplicate red checks after unrelated
+pushes. Use those workflows only when cloud quota has been confirmed.
+
 The trend job runs with `if: always()` so failed evidence is still indexed.
+It downloads only test-job artifacts and excludes its own `week31-trends`
+artifact, so rerunning a failed workflow cannot merge a previous attempt's
+`required-jobs` marker into the current result.
 
 ## Job Boundaries
 

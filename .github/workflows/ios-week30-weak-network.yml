@@ -1,14 +1,7 @@
 name: iOS Week 30 Weak Network
 
-# Re-trigger only after prior queued runs have been fully cancelled.
+# Optional BrowserStack path; run manually when quota is approved.
 on:
-  push:
-    paths:
-      - .github/workflows/ios-week30-weak-network.yml
-      - packages/qa_core/config/settings.py
-      - packages/qa_core/driver/ios.py
-      - scripts/run_mobile_network_fixture.py
-      - tests/ios/test_week30_cloud_weak_network.py
   workflow_dispatch:
 
 permissions:

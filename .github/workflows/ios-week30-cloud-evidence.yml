@@ -1,14 +1,6 @@
 name: iOS Week 30 Cloud Evidence
 
 on:
-  push:
-    paths:
-      - .github/workflows/ios-week30-cloud-evidence.yml
-      - packages/qa_core/config/settings.py
-      - packages/qa_core/driver/ios.py
-      - scripts/run_mobile_network_fixture.py
-      - tests/ios/test_week30_cloud_performance.py
-      - tests/ios/test_week30_cloud_weak_network.py
   workflow_dispatch:
 
 permissions:
