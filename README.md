@@ -11,7 +11,8 @@ Android/iOS、性能、CI 和受控 AI/Agent 证据流水线。
 `apps/demo-console/` 是项目的只读证据控制台，通过
 [Demo Console Pages](.github/workflows/demo-console-pages.yml) 自动部署到 GitHub Pages。
 它读取由 `scripts/export_demo_evidence.py` 生成的 `evidence.json`，展示测试清单、
-Quality Pipeline job、Week 29 Soak 和 Agent 能力边界，不在浏览器执行测试。
+Quality Pipeline job、Week 29 Soak、Agent 能力边界，以及开源应用 Tasks.org
+`15.16.1` 的真实发布包验收、业务检查点和运行截图，不在浏览器执行测试。
 
 本地生成证据并运行控制台：
 
@@ -26,6 +27,9 @@ npm --prefix apps/demo-console run dev
 
 设计说明见 [docs/architecture/demo-console.md](docs/architecture/demo-console.md)。
 
+真实发布 App 的目标、APK 校验、业务流程和截图证据见
+[community-app-acceptance.md](docs/architecture/community-app-acceptance.md)。
+
 ## 证据快照
 
 下表是 Week 39 分支的 `pytest` 收集规模和已落库证据。收集数量不等于全部用例都在
@@ -33,7 +37,7 @@ npm --prefix apps/demo-console run dev
 
 | 层次 | 收集用例 | 源码与证据 |
 | --- | ---: | --- |
-| 单元测试 | 475 | [tests/unit](tests/unit)、[WEEK-39](reports/weekly/WEEK-39.md) |
+| 单元测试 | 479 | [tests/unit](tests/unit)、[WEEK-39](reports/weekly/WEEK-39.md) |
 | API 测试 | 254（199 个测试函数 + 参数化） | [tests/api](tests/api)、[quality pipeline](.github/workflows/week31-quality-pipeline.yml) |
 | 数据库/缓存集成测试 | 52 | [tests/integration](tests/integration)、[WEEK-29](reports/weekly/WEEK-29.md) |
 | Android | 60 | [tests/android](tests/android)、[WEEK-16 执行证据](reports/weekly/WEEK-16.md) |

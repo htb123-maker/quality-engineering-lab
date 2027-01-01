@@ -121,6 +121,25 @@ def test_quality_pipeline_runs_required_mysql_compatibility_tests() -> None:
     assert "mysql" in workflow["jobs"]["trends"]["needs"]
 
 
+def test_quality_pipeline_runs_community_release_acceptance() -> None:
+    workflow = _workflow(PIPELINE_PATH)
+
+    job = workflow["jobs"]["community-app"]
+    assert job["timeout-minutes"] == 40
+    steps = {step.get("name"): step for step in job["steps"]}
+    assert "Tasks.org" in job["name"]
+
+    download = steps["Download and verify Tasks.org release APK"]
+    assert "tasks-fdroid-15.16.1.apk" in download["run"]
+    assert "9d31779ca6d430c1ef690b4650d1ba3a8b27d4675e81c320a7b74dd214d9f52f" in download["run"]
+    assert "sha256sum --check" in download["run"]
+
+    emulator = steps["Boot Android and run Tasks.org acceptance journey"]
+    assert emulator["with"]["target"] == "google_apis"
+    assert "scripts/run_community_app_android.sh" in emulator["with"]["script"]
+    assert "community-app" in workflow["jobs"]["trends"]["needs"]
+
+
 def test_quality_pipeline_runs_read_only_defect_metrics() -> None:
     workflow = _workflow(PIPELINE_PATH)
 

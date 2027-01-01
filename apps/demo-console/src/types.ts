@@ -1,4 +1,10 @@
-export type EvidenceStatus = "PASS" | "PARTIAL" | "BLOCKED" | "NOT RUN" | "IN PROGRESS";
+export type EvidenceStatus =
+  | "PASS"
+  | "FAILED"
+  | "PARTIAL"
+  | "BLOCKED"
+  | "NOT RUN"
+  | "IN PROGRESS";
 
 export interface ProjectLink {
   label: string;
@@ -98,6 +104,55 @@ export interface CiSnapshot {
   jobs: CiJobSnapshot[];
 }
 
+export interface CommunityAppTargetSnapshot {
+  id: string;
+  name: string;
+  tagline: string;
+  repository_url: string;
+  release_version: string;
+  release_tag: string;
+  release_url: string;
+  asset_name: string;
+  asset_url: string;
+  asset_sha256: string;
+  license: string;
+  platform: string;
+  package: string;
+  scope: string;
+}
+
+export interface CommunityAppExecutionSnapshot {
+  workflow: string;
+  run_id: string | null;
+  commit: string | null;
+  required: boolean;
+}
+
+export interface CommunityAppCaseSnapshot {
+  id: string;
+  title: string;
+  detail: string;
+  status: "PASS" | "FAILED" | "NOT RUN";
+}
+
+export interface CommunityAppScreenshotSnapshot {
+  path: string;
+  url: string;
+  caption: string;
+  case_id: string;
+}
+
+export interface CommunityAppSnapshot {
+  status: EvidenceStatus;
+  generated_at: string;
+  target: CommunityAppTargetSnapshot;
+  execution: CommunityAppExecutionSnapshot;
+  device: Record<string, string | null>;
+  cases: CommunityAppCaseSnapshot[];
+  screenshots: CommunityAppScreenshotSnapshot[];
+  boundaries: string[];
+}
+
 export interface LimitationSnapshot {
   id: string;
   status: EvidenceStatus;
@@ -116,5 +171,6 @@ export interface EvidenceSnapshot {
   golden_tasks: GoldenTasksSnapshot;
   performance: PerformanceSnapshot;
   ci: CiSnapshot | null;
+  community_app?: CommunityAppSnapshot | null;
   limitations: LimitationSnapshot[];
 }

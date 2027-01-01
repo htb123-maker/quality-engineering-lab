@@ -34,6 +34,7 @@ REQUIRED_PIPELINE_CHECKS: tuple[str, ...] = (
     "json:performance/result",
     "json:collected/agent-eval",
     "json:collected/agent-monitor",
+    "json:collected/community-app-result",
 )
 
 

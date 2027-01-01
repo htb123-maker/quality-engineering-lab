@@ -235,6 +235,69 @@ jobs:
           path: artifacts/
           if-no-files-found: ignore
 
+  community-app:
+    name: Community app release acceptance (Tasks.org)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Install Appium
+        run: |
+          npm install --global appium@2.19.0
+          appium driver install uiautomator2@4.2.9
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Download and verify Tasks.org release APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          asset="$RUNNER_TEMP/tasks-fdroid-15.16.1.apk"
+          curl --fail --location --retry 3 \
+            --output "$asset" \
+            https://github.com/tasks/tasks/releases/download/15.16.1/tasks-fdroid-15.16.1.apk
+          printf '%s  %s\n' \
+            9d31779ca6d430c1ef690b4650d1ba3a8b27d4675e81c320a7b74dd214d9f52f \
+            "$asset" | sha256sum --check -
+      - name: Boot Android and run Tasks.org acceptance journey
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            bash scripts/run_community_app_android.sh \
+              emulator-5554 \
+              "$RUNNER_TEMP/tasks-fdroid-15.16.1.apk"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: week31-community-app
+          path: artifacts/community-app/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: week31-community-app-allure
+          path: artifacts/allure-community-app/
+          if-no-files-found: ignore
+
   mysql:
     name: MySQL compatibility and dialect tests
     runs-on: ubuntu-latest
@@ -528,6 +591,7 @@ jobs:
       - defect-metrics
       - sut
       - android
+      - community-app
       - mysql
       - ios-simulator
       - ios-cloud
@@ -554,6 +618,7 @@ jobs:
           DEFECT_RESULT: ${{ needs.defect-metrics.result }}
           SUT_RESULT: ${{ needs.sut.result }}
           ANDROID_RESULT: ${{ needs.android.result }}
+          COMMUNITY_APP_RESULT: ${{ needs.community-app.result }}
           MYSQL_RESULT: ${{ needs.mysql.result }}
           IOS_SIMULATOR_RESULT: ${{ needs.ios-simulator.result }}
           PERFORMANCE_RESULT: ${{ needs.performance.result }}
@@ -565,6 +630,7 @@ jobs:
             "defect-metrics:$DEFECT_RESULT" \
             "sut:$SUT_RESULT" \
             "android:$ANDROID_RESULT" \
+            "community-app:$COMMUNITY_APP_RESULT" \
             "mysql:$MYSQL_RESULT" \
             "ios-simulator:$IOS_SIMULATOR_RESULT" \
             "performance:$PERFORMANCE_RESULT"; do

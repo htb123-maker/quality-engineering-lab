@@ -30,7 +30,7 @@ describe("demo console", () => {
     expect(
       await screen.findByRole("heading", { name: "Quality Engineering Lab" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("938")).toBeInTheDocument();
+    expect(screen.getByText("942")).toBeInTheDocument();
     expect(screen.getByText("51")).toBeInTheDocument();
     expect(screen.getByText("13,304")).toBeInTheDocument();
     expect(screen.getByText("23 / 29 ms")).toBeInTheDocument();
@@ -40,9 +40,19 @@ describe("demo console", () => {
     );
   });
 
-  it("navigates across quality, performance, and agent views", async () => {
+  it("navigates across community app, quality, performance, and agent views", async () => {
     render(<App />);
     await screen.findByRole("heading", { name: "Quality Engineering Lab" });
+
+    fireEvent.click(screen.getByRole("button", { name: "真实 App 验收" }));
+    expect(
+      screen.getByRole("heading", { name: "Tasks.org 真实发布版本验收" }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("15.16.1").length).toBeGreaterThan(0);
+    expect(screen.getByAltText("保存后的真实业务任务与两条子任务。")).toHaveAttribute(
+      "src",
+      "data/community-app/screenshots/04-created-business-task.png",
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "测试与 CI" }));
     expect(

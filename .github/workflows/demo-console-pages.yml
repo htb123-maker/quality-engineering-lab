@@ -70,15 +70,19 @@ jobs:
               --workflow week31-quality-pipeline.yml \
               --branch main \
               --status completed \
-              --limit 1 \
-              --json databaseId \
-              --jq '.[0].databaseId // empty')"
+              --limit 20 \
+              --json databaseId,conclusion \
+              --jq '[.[] | select(.conclusion == "success")][0].databaseId // empty')"
           fi
           if [[ -n "$run_id" ]]; then
             gh run view "$run_id" \
               --repo "$GITHUB_REPOSITORY" \
               --json databaseId,status,conclusion,headSha,url,createdAt,jobs \
               > artifacts/demo/ci-run.json
+            gh run download "$run_id" \
+              --repo "$GITHUB_REPOSITORY" \
+              --name week31-community-app \
+              --dir artifacts/demo/community-app
           fi
 
       - name: Export static evidence snapshot
@@ -88,6 +92,7 @@ jobs:
           uv run --no-sync python scripts/export_demo_evidence.py \
             --output apps/demo-console/public/data/evidence.json \
             --ci-run-json artifacts/demo/ci-run.json \
+            --community-app-dir artifacts/demo/community-app \
             --commit "$TARGET_SHA" \
             --branch main
 

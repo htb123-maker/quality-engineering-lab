@@ -18,11 +18,13 @@ export function statusFromLimitation(status: EvidenceStatus): StatusView {
   const tone: StatusTone =
     status === "PASS"
       ? "success"
-      : status === "PARTIAL" || status === "BLOCKED"
-        ? "warning"
-        : status === "IN PROGRESS"
-          ? "progress"
-          : "neutral";
+      : status === "FAILED"
+        ? "danger"
+        : status === "PARTIAL" || status === "BLOCKED"
+          ? "warning"
+          : status === "IN PROGRESS"
+            ? "progress"
+            : "neutral";
   return { label: status, tone, raw: status.toLowerCase() };
 }
 

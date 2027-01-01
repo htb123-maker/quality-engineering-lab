@@ -1878,3 +1878,45 @@ Mypy 和文档索引检查通过。实际 Pages URL 只有在合并到 `main` �
 - 线上 `evidence.json` 使用 schema 1，标记 `branch=main`、当前合并提交、7 个
   测试套件、938 条收集用例、51 条 Golden Tasks、5 项限制说明，并绑定
   `Quality Pipeline` Run `53052392013` 的 11 个成功 job 快照。
+
+## 26. 开源发布 App 真实业务验收执行计划
+
+状态：PARTIAL；本地 API 35 真实流程与截图采集 PASS，GitHub Actions 和 Pages
+发布待提交后执行<br>
+日期：2027-01-01<br>
+目标：选择一个已经公开发布、允许测试且有复杂业务的开源 App，以固定 Release
+APK 执行黑盒业务验收，把版本、APK 摘要、设备、业务检查点、JUnit/Allure 和
+截图发布到只读控制台。
+
+### 目标选择
+
+- 目标：Tasks.org Android `15.16.1`，上游 `tasks/tasks`。
+- 发布资产：`tasks-fdroid-15.16.1.apk`。
+- 许可证：GPL-3.0。
+- 固定摘要：
+  `9d31779ca6d430c1ef690b4650d1ba3a8b27d4675e81c320a7b74dd214d9f52f`。
+- 边界：只执行离线功能验收，不测试账号同步、第三方云服务或生产压测。
+
+### P0 真实业务旅程
+
+1. 离线首次启动并进入真实 `My Tasks` 工作区。
+2. 创建带 Tomorrow 到期、优先级、`release` 标签和两条子任务的任务。
+3. 验证标签与关键字搜索。
+4. 完成一条子任务并验证父任务进度从 2 更新为 1。
+5. 终止并重启 App 进程，验证本地持久化。
+6. 完成父任务并验证进入 `Completed` 历史。
+
+验收：每个检查点都有真实断言；结果 JSON 状态为 `PASS` 时至少包含 5 个业务
+检查点和 5 张截图。
+
+### P1 证据与发布
+
+1. Quality Pipeline 新增 `community-app` 必需 job，下载并校验固定 APK。
+2. 在 `google_apis` API 35 模拟器执行 Appium 测试和真实截图采集。
+3. 上传 `week31-community-app`、JUnit、Allure、结果 JSON 与 PNG。
+4. 趋势要求 `json:collected/community-app-result`，缺失时不得通过。
+5. Pages 工作流下载本轮社区 App 工件，验证版本和摘要一致后发布静态截图。
+6. 控制台新增“真实 App 验收”视图，展示目标、业务检查点、设备与截图。
+
+验收：Quality Pipeline 的社区 App job 和 Pages 发布 job 均真实成功；公开页面
+展示非空真实截图，生成图片不提交到 Git。
