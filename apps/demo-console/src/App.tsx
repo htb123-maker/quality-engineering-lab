@@ -7,6 +7,7 @@ import {
   RefreshCw,
   ScanSearch,
   ShieldCheck,
+  Smartphone,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { EvidenceLink } from "./components/EvidenceLink";
@@ -18,11 +19,12 @@ import {
 } from "./lib/evidence";
 import type { EvidenceSnapshot } from "./types";
 import { AgentView } from "./views/AgentView";
+import { CommunityAppView } from "./views/CommunityAppView";
 import { OverviewView } from "./views/OverviewView";
 import { PerformanceView } from "./views/PerformanceView";
 import { QualityView } from "./views/QualityView";
 
-type ViewId = "overview" | "quality" | "performance" | "agent";
+type ViewId = "overview" | "community" | "quality" | "performance" | "agent";
 type LoadState =
   | { kind: "loading" }
   | { kind: "ready"; evidence: EvidenceSnapshot }
@@ -36,6 +38,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { id: "overview", label: "总览", icon: LayoutDashboard },
+  { id: "community", label: "真实 App 验收", icon: Smartphone },
   { id: "quality", label: "测试与 CI", icon: ListChecks },
   { id: "performance", label: "性能与响应", icon: Activity },
   { id: "agent", label: "Agent 与边界", icon: ShieldCheck },
@@ -168,6 +171,7 @@ export default function App() {
         ) : null}
 
         {evidence && view === "overview" ? <OverviewView evidence={evidence} /> : null}
+        {evidence && view === "community" ? <CommunityAppView evidence={evidence} /> : null}
         {evidence && view === "quality" ? <QualityView evidence={evidence} /> : null}
         {evidence && view === "performance" ? <PerformanceView evidence={evidence} /> : null}
         {evidence && view === "agent" ? <AgentView evidence={evidence} /> : null}

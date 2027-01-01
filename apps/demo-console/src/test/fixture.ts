@@ -19,13 +19,13 @@ export const sampleEvidence: EvidenceSnapshot = {
       },
     ],
   },
-  test_total: 938,
+  test_total: 942,
   suites: [
     {
       id: "unit",
       label: "单元测试",
       path: "tests/unit",
-      collected: 475,
+      collected: 479,
       description: "快速确定性测试。",
       source_url: "https://github.com/htb123-maker/quality-engineering-lab/tree/7e57a8d/tests/unit",
       evidence_path: "reports/weekly/WEEK-39.md",
@@ -208,6 +208,86 @@ export const sampleEvidence: EvidenceSnapshot = {
         conclusion: "success",
         url: null,
       },
+    ],
+  },
+  community_app: {
+    status: "PASS",
+    generated_at: "2027-01-01T08:20:00Z",
+    target: {
+      id: "tasks-org-android",
+      name: "Tasks.org",
+      tagline: "Open-source task and list manager distributed through Google Play and F-Droid.",
+      repository_url: "https://github.com/tasks/tasks",
+      release_version: "15.16.1",
+      release_tag: "15.16.1",
+      release_url: "https://github.com/tasks/tasks/releases/tag/15.16.1",
+      asset_name: "tasks-fdroid-15.16.1.apk",
+      asset_url:
+        "https://github.com/tasks/tasks/releases/download/15.16.1/tasks-fdroid-15.16.1.apk",
+      asset_sha256: "9d31779ca6d430c1ef690b4650d1ba3a8b27d4675e81c320a7b74dd214d9f52f",
+      license: "GPL-3.0",
+      platform: "Android",
+      package: "org.tasks",
+      scope: "Offline business journey against the published APK.",
+    },
+    execution: {
+      workflow: "GitHub Actions",
+      run_id: "12345",
+      commit: "7e57a8d20ff120870e9f60ce63e9be4f19a5d977",
+      required: true,
+    },
+    device: {
+      model: "Pixel 6",
+      android_version: "15",
+      sdk: "35",
+      display: "1080x2400",
+      udid: "emulator-5554",
+      installed_version: "15.16.1",
+      asset_sha256:
+        "9d31779ca6d430c1ef690b4650d1ba3a8b27d4675e81c320a7b74dd214d9f52f",
+    },
+    cases: [
+      {
+        id: "CA-001",
+        title: "离线首次启动",
+        detail: "无需账号即可进入真实任务工作区。",
+        status: "PASS",
+      },
+      {
+        id: "CA-003",
+        title: "复杂任务创建",
+        detail: "创建包含到期日、优先级、标签和子任务的任务。",
+        status: "PASS",
+      },
+      {
+        id: "CA-004",
+        title: "标签与搜索",
+        detail: "搜索命中任务、标签和子任务。",
+        status: "PASS",
+      },
+      {
+        id: "CA-005",
+        title: "子任务状态流转",
+        detail: "完成子任务后父任务进度更新。",
+        status: "PASS",
+      },
+      {
+        id: "CA-006",
+        title: "进程重启持久化",
+        detail: "重启进程后任务仍保留。",
+        status: "PASS",
+      },
+    ],
+    screenshots: [
+      {
+        path: "screenshots/04-created-business-task.png",
+        url: "data/community-app/screenshots/04-created-business-task.png",
+        caption: "保存后的真实业务任务与两条子任务。",
+        case_id: "CA-003",
+      },
+    ],
+    boundaries: [
+      "Published open-source release only; no production load or sync testing.",
     ],
   },
   limitations: [

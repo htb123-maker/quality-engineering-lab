@@ -1,0 +1,19 @@
+schema_version: 1
+id: tasks-org-android
+name: Tasks.org
+tagline: Open-source task and list manager distributed through Google Play and F-Droid.
+repository_url: https://github.com/tasks/tasks
+release_version: "15.16.1"
+release_tag: "15.16.1"
+release_url: https://github.com/tasks/tasks/releases/tag/15.16.1
+asset_name: tasks-fdroid-15.16.1.apk
+asset_url: https://github.com/tasks/tasks/releases/download/15.16.1/tasks-fdroid-15.16.1.apk
+asset_sha256: 9d31779ca6d430c1ef690b4650d1ba3a8b27d4675e81c320a7b74dd214d9f52f
+license: GPL-3.0
+platform: Android
+package: org.tasks
+launch_activity: com.todoroo.astrid.activity.TaskListActivity
+scope: >-
+  Offline business journey against the published APK: onboarding, complex task
+  creation, due date, priority, tag, subtasks, search, progress, completion,
+  and process-restart persistence. Account sync and production load are excluded.

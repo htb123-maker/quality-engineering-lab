@@ -11,6 +11,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from collections.abc import Mapping, Sequence
@@ -26,7 +27,14 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = Path("configs/demo-console.yaml")
 DEFAULT_OUTPUT = Path("apps/demo-console/public/data/evidence.json")
-EvidenceStatus = Literal["PASS", "PARTIAL", "BLOCKED", "NOT RUN", "IN PROGRESS"]
+EvidenceStatus = Literal[
+    "PASS",
+    "FAILED",
+    "PARTIAL",
+    "BLOCKED",
+    "NOT RUN",
+    "IN PROGRESS",
+]
 LinkKind = Literal["file", "directory", "actions"]
 
 
@@ -208,6 +216,70 @@ class CiSnapshot(BaseModel):
     jobs: list[CiJobSnapshot]
 
 
+class CommunityAppTargetSnapshot(BaseModel):
+    id: str
+    name: str
+    tagline: str
+    repository_url: str
+    release_version: str
+    release_tag: str
+    release_url: str
+    asset_name: str
+    asset_url: str
+    asset_sha256: str
+    license: str
+    platform: str
+    package: str
+    scope: str
+
+
+class CommunityAppExecutionSnapshot(BaseModel):
+    workflow: str
+    run_id: str | None
+    commit: str | None
+    required: bool
+
+
+class CommunityAppCaseSnapshot(BaseModel):
+    id: str
+    title: str
+    detail: str
+    status: Literal["PASS", "FAILED", "NOT RUN"]
+
+
+class CommunityAppScreenshotArtifact(BaseModel):
+    path: str
+    caption: str
+    case_id: str
+
+
+class CommunityAppScreenshotSnapshot(CommunityAppScreenshotArtifact):
+    url: str
+
+
+class CommunityAppArtifact(BaseModel):
+    schema_version: Literal[1]
+    generated_at: str
+    status: EvidenceStatus
+    target: CommunityAppTargetSnapshot
+    execution: CommunityAppExecutionSnapshot
+    device: dict[str, str | None]
+    cases: list[CommunityAppCaseSnapshot]
+    screenshots: list[CommunityAppScreenshotArtifact]
+    boundaries: list[str]
+
+
+class CommunityAppSnapshot(BaseModel):
+    status: EvidenceStatus
+    generated_at: str
+    target: CommunityAppTargetSnapshot
+    execution: CommunityAppExecutionSnapshot
+    device: dict[str, str | None]
+    cases: list[CommunityAppCaseSnapshot]
+    screenshots: list[CommunityAppScreenshotSnapshot]
+    boundaries: list[str]
+
+
 class LimitationSnapshot(BaseModel):
     id: str
     status: EvidenceStatus
@@ -226,6 +298,7 @@ class EvidenceSnapshot(BaseModel):
     golden_tasks: GoldenTasksSnapshot
     performance: PerformanceSnapshot
     ci: CiSnapshot | None
+    community_app: CommunityAppSnapshot | None = None
     limitations: list[LimitationSnapshot]
 
 
@@ -447,6 +520,87 @@ def load_ci_snapshot(path: Path | None) -> CiSnapshot | None:
         raise EvidenceExportError(f"invalid GitHub Actions snapshot: {path}: {exc}") from exc
 
 
+def load_community_app_snapshot(
+    source_dir: Path | None,
+    *,
+    public_dir: Path,
+) -> CommunityAppSnapshot | None:
+    if source_dir is None:
+        return None
+    result_path = source_dir / "community-app-result.json"
+    if not result_path.is_file():
+        raise EvidenceExportError(
+            f"community app acceptance result is missing: {result_path}"
+        )
+    try:
+        artifact = CommunityAppArtifact.model_validate_json(
+            result_path.read_text(encoding="utf-8")
+        )
+    except (OSError, ValidationError, json.JSONDecodeError) as exc:
+        raise EvidenceExportError(
+            f"invalid community app acceptance result: {result_path}: {exc}"
+        ) from exc
+
+    installed_version = artifact.device.get("installed_version")
+    installed_digest = artifact.device.get("asset_sha256")
+    if installed_version != artifact.target.release_version:
+        raise EvidenceExportError(
+            "community app installed version does not match the fixed release"
+        )
+    if installed_digest != artifact.target.asset_sha256:
+        raise EvidenceExportError(
+            "community app installed APK digest does not match the fixed release"
+        )
+    if artifact.status == "PASS":
+        if len(artifact.cases) < 5 or len(artifact.screenshots) < 5:
+            raise EvidenceExportError(
+                "PASS community app evidence requires at least five cases and screenshots"
+            )
+        if any(case.status != "PASS" for case in artifact.cases):
+            raise EvidenceExportError(
+                "PASS community app evidence cannot contain non-PASS cases"
+            )
+
+    public_screenshots = public_dir / "screenshots"
+    public_screenshots.mkdir(parents=True, exist_ok=True)
+    screenshots: list[CommunityAppScreenshotSnapshot] = []
+    for screenshot in artifact.screenshots:
+        relative = Path(screenshot.path)
+        if relative.is_absolute() or ".." in relative.parts:
+            raise EvidenceExportError(
+                f"community app screenshot path escapes artifact: {screenshot.path}"
+            )
+        source = (source_dir / relative).resolve()
+        source_root = source_dir.resolve()
+        if source_root not in source.parents or not source.is_file():
+            raise EvidenceExportError(
+                f"community app screenshot is missing: {screenshot.path}"
+            )
+        if source.stat().st_size == 0:
+            raise EvidenceExportError(
+                f"community app screenshot is empty: {screenshot.path}"
+            )
+        destination = public_screenshots / relative.name
+        shutil.copy2(source, destination)
+        screenshots.append(
+            CommunityAppScreenshotSnapshot(
+                **screenshot.model_dump(),
+                url=f"data/community-app/screenshots/{relative.name}",
+            )
+        )
+
+    return CommunityAppSnapshot(
+        status=artifact.status,
+        generated_at=artifact.generated_at,
+        target=artifact.target,
+        execution=artifact.execution,
+        device=artifact.device,
+        cases=artifact.cases,
+        screenshots=screenshots,
+        boundaries=artifact.boundaries,
+    )
+
+
 def _generated_at(value: str | None) -> str:
     if value:
         return value
@@ -477,6 +631,8 @@ def build_snapshot(
     branch: str,
     generated_at: str | None = None,
     ci_run_json: Path | None = None,
+    community_app_dir: Path | None = None,
+    community_app_public_dir: Path | None = None,
     suite_counts: Mapping[str, int] | None = None,
 ) -> EvidenceSnapshot:
     config = load_config(_require_repo_path(root, str(config_path)))
@@ -587,6 +743,12 @@ def build_snapshot(
             )
         )
 
+    community_app = load_community_app_snapshot(
+        community_app_dir,
+        public_dir=community_app_public_dir
+        or root / "apps" / "demo-console" / "public" / "data" / "community-app",
+    )
+
     return EvidenceSnapshot(
         generated_at=_generated_at(generated_at),
         project=ProjectSnapshot(
@@ -622,6 +784,7 @@ def build_snapshot(
             reports=reports,
         ),
         ci=load_ci_snapshot(ci_run_json),
+        community_app=community_app,
         limitations=limitations,
     )
 
@@ -641,6 +804,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--ci-run-json", type=Path)
+    parser.add_argument("--community-app-dir", type=Path)
     parser.add_argument("--commit")
     parser.add_argument("--branch")
     parser.add_argument("--generated-at")
@@ -671,6 +835,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     ci_run_json = args.ci_run_json
     if ci_run_json is not None and not ci_run_json.is_absolute():
         ci_run_json = (root / ci_run_json).resolve()
+    community_app_dir = args.community_app_dir
+    if community_app_dir is not None and not community_app_dir.is_absolute():
+        community_app_dir = (root / community_app_dir).resolve()
     try:
         snapshot = build_snapshot(
             root=root,
@@ -679,6 +846,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             branch=branch,
             generated_at=args.generated_at,
             ci_run_json=ci_run_json,
+            community_app_dir=community_app_dir,
+            community_app_public_dir=output.parent / "community-app",
         )
         write_snapshot(snapshot, output)
     except EvidenceExportError as exc:

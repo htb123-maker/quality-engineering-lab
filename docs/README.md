@@ -2,7 +2,7 @@
 
 > 本页由 `scripts/build_doc_index.py` 自动生成，请勿手工编辑。
 
-共 91 篇设计文档，按主题分组。
+共 93 篇设计文档，按主题分组。
 
 ## 目标与计划 / Goals and Plan
 
@@ -15,6 +15,7 @@
 - [Android Device Matrix and Parallel Evidence](architecture/android-device-matrix.md)
 - [Android Screen Framework](architecture/android-screen-framework.md)
 - [Android System Interactions](architecture/android-system-interactions.md)
+- [Community App Release Acceptance](architecture/community-app-acceptance.md)
 - [Comprehensive Acceptance and Agent Evaluations](architecture/comprehensive-acceptance-and-agent-evals.md)
 - [Controlled LLM Analysis](architecture/controlled-llm-analysis.md)
 - [Week 23 Cross-Layer E2E / 跨层 E2E](architecture/cross-layer-e2e.md)
@@ -82,6 +83,7 @@
 - [负向、幂等与状态机失败排查 / API Negative, Idempotency, and State Failure Triage](runbooks/api-negative-and-state-failures.md)
 - [认证失败排查 / Authentication Failure Triage](runbooks/authentication-failures.md)
 - [Authorization and Input Security Triage](runbooks/authorization-and-input-security-triage.md)
+- [Community App Release Acceptance Runbook](runbooks/community-app-release-acceptance.md)
 - [API 契约失败排查 / API Contract Failure Triage](runbooks/contract-test-failures.md)
 - [Controlled LLM Analysis Runbook](runbooks/controlled-llm-analysis.md)
 - [Cross-Layer E2E Triage / 跨层 E2E 排障](runbooks/cross-layer-e2e-triage.md)

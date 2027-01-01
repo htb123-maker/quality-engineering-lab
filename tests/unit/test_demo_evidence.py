@@ -13,6 +13,7 @@ from scripts.export_demo_evidence import (
     build_snapshot,
     count_jsonl_rows,
     load_ci_snapshot,
+    load_community_app_snapshot,
     parse_collected_nodeids,
     parse_soak_metrics,
     write_snapshot,
@@ -20,7 +21,7 @@ from scripts.export_demo_evidence import (
 
 PROJECT_ROOT = Path(__file__).parents[2]
 SUITE_COUNTS = {
-    "unit": 475,
+    "unit": 479,
     "api": 254,
     "integration": 52,
     "android": 60,
@@ -41,7 +42,7 @@ def test_real_repository_snapshot_exposes_verified_evidence() -> None:
     )
 
     assert snapshot.schema_version == 1
-    assert snapshot.test_total == 938
+    assert snapshot.test_total == 942
     assert {suite.id: suite.collected for suite in snapshot.suites} == SUITE_COUNTS
     assert {task_set.id: task_set.count for task_set in snapshot.golden_tasks.sets} == {
         "week32-baseline": 30,
@@ -164,6 +165,111 @@ def test_load_ci_snapshot_rejects_invalid_json(tmp_path: Path) -> None:
         load_ci_snapshot(run_file)
 
 
+def _write_community_app_artifact(root: Path, *, digest: str | None = None) -> None:
+    screenshots = root / "screenshots"
+    screenshots.mkdir(parents=True)
+    cases = [
+        {
+            "id": f"CA-{index:03d}",
+            "title": f"Case {index}",
+            "detail": "Verified release journey.",
+            "status": "PASS",
+        }
+        for index in range(1, 6)
+    ]
+    screenshot_rows = []
+    for index in range(1, 6):
+        name = f"0{index}-evidence.png"
+        (screenshots / name).write_bytes(b"not-empty-png-evidence")
+        screenshot_rows.append(
+            {
+                "path": f"screenshots/{name}",
+                "caption": f"Evidence {index}",
+                "case_id": f"CA-{index:03d}",
+            }
+        )
+    asset_sha256 = digest or "a" * 64
+    (root / "community-app-result.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "generated_at": "2027-01-01T08:00:00Z",
+                "status": "PASS",
+                "target": {
+                    "id": "tasks-org-android",
+                    "name": "Tasks.org",
+                    "tagline": "Released app",
+                    "repository_url": "https://github.com/tasks/tasks",
+                    "release_version": "15.16.1",
+                    "release_tag": "15.16.1",
+                    "release_url": "https://github.com/tasks/tasks/releases/tag/15.16.1",
+                    "asset_name": "tasks-fdroid-15.16.1.apk",
+                    "asset_url": "https://example.test/tasks.apk",
+                    "asset_sha256": "a" * 64,
+                    "license": "GPL-3.0",
+                    "platform": "Android",
+                    "package": "org.tasks",
+                    "scope": "Offline business journey.",
+                },
+                "execution": {
+                    "workflow": "GitHub Actions",
+                    "run_id": "12345",
+                    "commit": "abcdef1",
+                    "required": True,
+                },
+                "device": {
+                    "model": "Pixel 6",
+                    "android_version": "15",
+                    "sdk": "35",
+                    "display": "1080x2400",
+                    "udid": "emulator-5554",
+                    "installed_version": "15.16.1",
+                    "asset_sha256": asset_sha256,
+                },
+                "cases": cases,
+                "screenshots": screenshot_rows,
+                "boundaries": ["Published open-source release only."],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def test_load_community_app_snapshot_copies_verified_screenshots(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "source"
+    public = tmp_path / "public"
+    _write_community_app_artifact(source)
+
+    snapshot = load_community_app_snapshot(source, public_dir=public)
+
+    assert snapshot is not None
+    assert snapshot.status == "PASS"
+    assert snapshot.target.release_version == "15.16.1"
+    assert len(snapshot.cases) == 5
+    assert len(snapshot.screenshots) == 5
+    assert snapshot.screenshots[0].url == (
+        "data/community-app/screenshots/01-evidence.png"
+    )
+    assert (public / "screenshots" / "01-evidence.png").is_file()
+
+
+def test_load_community_app_snapshot_rejects_digest_mismatch(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    _write_community_app_artifact(source, digest="b" * 64)
+
+    with pytest.raises(EvidenceExportError, match="APK digest does not match"):
+        load_community_app_snapshot(source, public_dir=tmp_path / "public")
+
+
+def test_load_community_app_snapshot_fails_when_required_result_is_missing(
+    tmp_path: Path,
+) -> None:
+    with pytest.raises(EvidenceExportError, match="result is missing"):
+        load_community_app_snapshot(tmp_path, public_dir=tmp_path / "public")
+
+
 def test_build_snapshot_fails_when_configured_evidence_is_missing(tmp_path: Path) -> None:
     (tmp_path / "configs").mkdir()
     (tmp_path / "tests" / "unit").mkdir(parents=True)
@@ -266,6 +372,7 @@ def test_pages_workflow_builds_verified_evidence_before_deploy() -> None:
     assert "workflows:" in text
     assert "- Quality Pipeline" in text
     assert "uv run --no-sync python scripts/export_demo_evidence.py" in text
+    assert "--community-app-dir artifacts/demo/community-app" in text
     assert "npm --prefix apps/demo-console test -- --run" in text
     assert "npm --prefix apps/demo-console run build" in text
     assert "actions/upload-pages-artifact@v3" in text
