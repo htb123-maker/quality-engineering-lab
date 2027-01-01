@@ -281,10 +281,9 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: |
-            bash scripts/run_community_app_android.sh \
-              emulator-5554 \
-              /tmp/tasks-fdroid-15.16.1.apk
+          script: >-
+            bash scripts/run_community_app_android.sh emulator-5554
+            /tmp/tasks-fdroid-15.16.1.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:
