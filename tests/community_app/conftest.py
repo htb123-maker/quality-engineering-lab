@@ -248,6 +248,17 @@ def community_app_driver(
 
     _adb(serial, "shell", "cmd", "locale", "set-app-locales", package, "--locales", "en-US")
     _adb(serial, "shell", "pm", "clear", package)
+    # Google APIs images show the Android 15 notification prompt on first launch.
+    # Pre-grant it so the deterministic offline business journey starts at onboarding.
+    _adb(
+        serial,
+        "shell",
+        "pm",
+        "grant",
+        package,
+        "android.permission.POST_NOTIFICATIONS",
+        check=False,
+    )
     _adb(serial, "shell", "svc", "power", "stayon", "true")
     _adb(serial, "shell", "input", "keyevent", "KEYCODE_WAKEUP")
     _adb(serial, "shell", "wm", "dismiss-keyguard")
