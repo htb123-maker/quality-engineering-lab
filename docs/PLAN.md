@@ -1803,9 +1803,8 @@ Token 和 P95 latency 有真实记录。
 
 ## 25. P0 静态证据演示控制台执行计划
 
-状态：PARTIAL；本地实现与验证 PASS，GitHub Pages 线上部署等待合并到 `main`
-后执行<br>
-日期：2026-12-14<br>
+状态：PASS；本地实现、必需 PR CI 与 GitHub Pages 线上部署均已验证<br>
+日期：2026-12-14；线上验收：2026-12-31<br>
 目标：给现有质量工程平台增加只读展示层，通过 GitHub Pages 让面试官在浏览器中
 直接查看真实测试、CI、性能和 Agent 证据，不新增云端执行后端。
 
@@ -1865,3 +1864,17 @@ Mypy 和文档索引检查通过。实际 Pages URL 只有在合并到 `main` �
 - 静态检查：Ruff 通过；Mypy 检查 266 个源文件无问题；文档索引检查通过。
 - 浏览器验收：Playwright 检查桌面四视图和 390x844 移动视图，生产预览无控制台
   错误，导航、状态和数字未出现遮挡。
+
+### 线上验收结果
+
+- PR #27 已合并到 `main`，合并提交：`76eb2ce6eac5504bbbbe6a09f5211c1a6a3525dc`。
+- `Quality Pipeline` Run `53052392013` 在该合并提交上完成，11 个 job 全部
+  `success`。
+- `Demo Console Pages` Run `53054246189` 完成证据导出、前端测试、生产构建和
+  GitHub Pages 部署，两个 job 均为 `success`。
+- 公开地址 <https://htb123-maker.github.io/quality-engineering-lab/> 返回
+  HTTP 200；favicon、JavaScript、CSS 和 `data/evidence.json` 静态资源均返回
+  HTTP 200。
+- 线上 `evidence.json` 使用 schema 1，标记 `branch=main`、当前合并提交、7 个
+  测试套件、938 条收集用例、51 条 Golden Tasks、5 项限制说明，并绑定
+  `Quality Pipeline` Run `53052392013` 的 11 个成功 job 快照。
